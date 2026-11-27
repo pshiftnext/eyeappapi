@@ -1,0 +1,4 @@
+@EyeCamp.API_HostAddress = http://localhost:5178
+
+GET {{EyeCamp.API_HostAddress}}/health
+Accept: application/json
