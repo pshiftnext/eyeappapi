@@ -196,7 +196,8 @@ The final response format must be standardized before implementation.
 
 Error handling principles:
 
-- Do not expose stack traces to clients.
+- Return deliberate, user-safe business error messages in the Problem Details `detail` field; use typed business exceptions for expected failures.
+- Do not expose stack traces or raw infrastructure exception messages to clients.
 - Do not expose SQL errors or connection strings.
 - Do not expose sensitive information.
 - Log unexpected exceptions on the server.
@@ -359,5 +360,6 @@ These decisions must be finalized before the corresponding API contracts are con
 ---
 
 End of Document
+
 
 

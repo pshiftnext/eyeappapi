@@ -1,5 +1,6 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using EyeCamp.API.Filters;
+using EyeCamp.API.ExceptionHandling;
 using EyeCamp.API.Middleware;
 using EyeCamp.Application.DependencyInjection;
 using EyeCamp.Infrastructure.DependencyInjection;
@@ -11,6 +12,7 @@ builder.Services.AddControllers(options =>
 );
 builder.Services.AddScoped<FluentValidationActionFilter>();
 builder.Services.AddOpenApi();
+builder.Services.AddExceptionHandler<BusinessExceptionHandler>();
 builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
@@ -40,3 +42,4 @@ app.MapHealthChecks("/health");
 app.MapControllers();
 
 app.Run();
+
