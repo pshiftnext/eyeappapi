@@ -9,20 +9,37 @@ public static class InfrastructureServiceCollectionExtensions
 {
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration
+    )
     {
-        var connectionString = configuration.GetConnectionString("EyeCampDb");
-
-        services.AddDbContext<EyeCampDbContext>(options =>
-        {
-            if (!string.IsNullOrWhiteSpace(connectionString))
-            {
-                options.UseSqlServer(connectionString,
-                    sqlOptions => sqlOptions.MigrationsAssembly(typeof(InfrastructureServiceCollectionExtensions).Assembly.GetName().Name!));
-            }
-        });
+        services.ConfigureDatabase(configuration);
 
         return services;
     }
-}
 
+    private static void ConfigureDatabase(
+        this IServiceCollection services,
+        IConfiguration configuration
+    )
+    {
+        var connectionString = configuration.GetConnectionString("DefaultConnection");
+
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            throw new InvalidOperationException(
+                "The 'DefaultConnection' connection string is not configured."
+            );
+        }
+
+        services.AddDbContext<EyeCampDbContext>(options =>
+        {
+            options.UseSqlServer(
+                connectionString,
+                sqlOptions =>
+                    sqlOptions.MigrationsAssembly(
+                        typeof(InfrastructureServiceCollectionExtensions).Assembly.GetName().Name!
+                    )
+            );
+        });
+    }
+}
