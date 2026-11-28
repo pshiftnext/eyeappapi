@@ -11,10 +11,10 @@ Use this skill when implementing a requested EyeCamp backend feature or changing
 
 Read the relevant feature specification under `src/docs/features/`, plus:
 
-- `src/docs/technical_spec/technical_arch_design.md`
-- `src/docs/technical_spec/api_design.md`
-- `src/docs/technical_spec/security_design.md`
-- `src/docs/eyecamp-product-context.md` when product workflow or scope is involved
+- `src/docs/technical/technical-architecture-and-design.md`
+- `src/docs/technical/api-design.md`
+- `src/docs/technical/security-design.md`
+- `src/docs/product-context.md` when product workflow or scope is involved
 
 Identify the approved behavior, actors and permissions, input/output contracts, state transitions, invariants, data scope, and important failure cases. The product context records current product decisions; do not revive older or conflicting scope. Call out unresolved decisions that affect behavior or contracts instead of inventing an answer.
 
@@ -58,6 +58,7 @@ SOLID is a design check, not a reason to add layers, wrappers, or indirection wi
 ## Formatting
 
 After editing C# code, run CSharpier on the changed C# files before building or summarizing the work. Use the repository's configured CSharpier command. If CSharpier is not installed or configured, report that formatting could not be run and ask before adding the tool or its configuration; do not claim the code was formatted.
+
 ## Scope discipline
 
 Implement only the feature behavior requested and supported by approved specs. Do not add speculative features, module names, authentication rules, API policies, or infrastructure providers. Respect the user's testing instructions; this project currently has no test projects, so do not add or run tests unless the user asks.

@@ -1,13 +1,9 @@
-﻿# Eye Camp â€“ API Design Document
+# Eye Camp – API Design Document
 
-| Property          | Value                   |
-| ----------------- | ----------------------- |
-| Document ID       | EC-API-001              |
-| Version           | 1.0                     |
-| Status            | Draft                   |
-| Backend           | ASP.NET Core 10 Web API |
-| Frontend Consumer | React.js                |
-| Authentication    | JWT                     |
+| Property    | Value      |
+| ----------- | ---------- |
+| Document ID | EC-API-001 |
+| Version     | 1.1        |
 
 ## 1. Purpose
 
@@ -40,13 +36,6 @@ Detailed endpoint definitions will be derived from the approved Phase 1 Requirem
 - OpenAPI documentation.
 - React integration contracts.
 
-### Out of Scope
-
-- React frontend implementation.
-- Database schema design.
-- Detailed security architecture.
-- Hosting and deployment configuration.
-
 ## 3. API Design Principles
 
 1. APIs should follow REST principles where appropriate.
@@ -60,37 +49,32 @@ Detailed endpoint definitions will be derived from the approved Phase 1 Requirem
 9. Team-level data isolation must be enforced independently of frontend behavior.
 10. API responses and errors must follow consistent conventions.
 
-## 4. Base URL and Routing
+## 4. Base URL, Versioning and Routing
 
-Proposed routing convention:
+Routing convention:
 
 ```text
 /api/v1/{resource}
 ```
 
-API versioning strategy is pending confirmation.
+Versioning:
+
+- URL-based versioning is used (`/api/v1/`).
+- A new version is introduced only when breaking changes are required.
+
+Endpoint organization:
+
+- Endpoints are organized by module.
+- The endpoint inventory for each module is derived from the approved Requirements Specification.
 
 Routing guidelines:
 
-- Use plural resource names for collections.
+- Use plural, lowercase resource names for collections.
 - Use resource identifiers for individual records.
 - Use nested routes when parent-child relationships are meaningful.
 - Avoid unnecessary route nesting.
 - Avoid verbs in resource names when standard HTTP methods are sufficient.
 - Use explicit action endpoints for business operations that do not map naturally to CRUD.
-
-Illustrative examples:
-
-```http
-GET    /api/v1/resources
-GET    /api/v1/resources/{id}
-POST   /api/v1/resources
-PUT    /api/v1/resources/{id}
-PATCH  /api/v1/resources/{id}
-DELETE /api/v1/resources/{id}
-```
-
-These are examples only, not approved Eye Camp endpoints.
 
 ## 5. HTTP Methods
 
@@ -132,16 +116,17 @@ Guidelines:
 - Use appropriate data types.
 - Validate required fields.
 - Define maximum lengths and allowed values.
-- Use consistent date/time representations.
+- Use camelCase for JSON property names.
+- Use ISO 8601 for dates and times. Timestamps in requests must be expressed in UTC.
 - Avoid accepting calculated values that the server should derive.
 - Never send passwords, tokens or sensitive values through URL query parameters.
 - Apply reasonable request-size limits.
 
-The exact date and timezone conventions will be established based on business requirements.
-
 ## 8. Response Structure
 
 API responses must use dedicated response DTOs.
+
+Successful requests return the response DTO directly, without a common response envelope. Collection endpoints return consistent pagination metadata.
 
 Guidelines:
 
@@ -149,11 +134,16 @@ Guidelines:
 - Return only fields required by the frontend.
 - Avoid exposing internal implementation details.
 - Avoid circular object references.
-- Maintain consistent property naming.
+- Use camelCase for JSON properties and PascalCase for C# properties.
 - Handle nullable fields consistently.
 - Avoid unnecessarily large responses.
 
-The exact JSON naming convention and common response envelope remain pending decisions.
+Date and time conventions:
+
+- Use ISO 8601 date/time formats.
+- Timestamps are stored in UTC.
+- The API always communicates in UTC.
+- The frontend is responsible for converting to the user's local time zone.
 
 ## 9. Request Validation
 
@@ -172,27 +162,24 @@ Validation must not be implemented exclusively inside controllers.
 
 ## 10. Error Handling
 
-The API must provide consistent error responses.
+The API must provide consistent error responses using RFC 9457 Problem Details.
 
-Recommended approach: RFC 9457 Problem Details, with optional application-specific error codes and validation details.
+Each error response must include `title`, `status`, `detail`, and `traceId`. Application-specific error codes and field-level validation errors must be included where applicable.
 
-Illustrative response:
+Illustrative validation error response:
 
-```json
+\```json
 {
-	"type": "about:blank",
-	"title": "Validation failed",
-	"status": 400,
-	"detail": "One or more fields contain invalid values.",
-	"instance": "/api/v1/example",
-	"traceId": "server-generated-id",
-	"errors": {
-		"fieldName": ["A validation error message."]
-	}
+"title": "Validation failed",
+"status": 400,
+"detail": "One or more fields contain invalid values.",
+"instance": "/api/v1/example",
+"traceId": "server-generated-id",
+"errors": {
+"fieldName": ["A validation error message."]
 }
-```
-
-The final response format must be standardized before implementation.
+}
+\```
 
 Error handling principles:
 
@@ -206,53 +193,51 @@ Error handling principles:
 
 ## 11. Authentication
 
-JWT bearer authentication will be used for protected API endpoints.
-
-Requirements:
+JWT bearer authentication is used for protected API endpoints.
 
 - Protected endpoints require valid authentication.
 - Public endpoints must be explicitly identified.
-- Token validation must happen on the server.
-- Expired or invalid tokens must be rejected.
-- Sensitive endpoints must require appropriate authorization.
-- Authentication failures must return consistent responses.
+- Authentication failures must return consistent API responses.
 
-Detailed JWT configuration will be defined in the Security Design Document.
+Token format, claims, validation parameters, lifetime, signing and account-status enforcement are defined in the Security Design Document.
 
 ## 12. Authorization and Team Scope
 
-Authorization must be enforced by the backend.
+The API must enforce authorization on the backend and must not rely on frontend behavior.
 
-For team-scoped resources:
+For team-scoped resources, the server must determine the authenticated user's authorized scope. Client-supplied TeamId or CampId must not independently establish access. The API must not expose a generic mechanism for bypassing team-level data isolation.
 
-- The server determines the authenticated user's authorized scope.
-- Client-supplied TeamId or CampId must not independently establish access.
-- Global Query Filters will provide default data filtering.
-- Application services must perform additional authorization checks.
-- Cross-team access must be denied unless an explicitly approved administrative use case permits it.
-
-The API must not expose a generic mechanism for bypassing team-level data isolation.
+The detailed authorization model, scope resolution, Global Query Filter requirements and permitted exceptions are defined in the Security Design Document.
 
 ## 13. Pagination
 
 Collection endpoints that may return large datasets should support pagination.
 
-Proposed convention:
+Convention:
 
 ```http
 GET /api/v1/resources?page=1&pageSize=20
 ```
 
+Response metadata:
+
+```json
+{
+    "items": [ ... ],
+    "page": 1,
+    "pageSize": 20,
+    "totalCount": 100,
+}
+```
+
 Guidelines:
 
-- Define a default page size.
-- Enforce a maximum page size.
+- Default page size is 20.
+- Maximum page size is 100.
 - Use stable sorting.
 - Return consistent pagination metadata.
 - Validate page and pageSize values.
 - Avoid retrieving unnecessarily large datasets.
-
-Exact defaults remain pending.
 
 ## 14. Filtering and Sorting
 
@@ -278,13 +263,17 @@ Possible mechanisms include:
 
 - Optimistic concurrency.
 - Database transactions.
-- Idempotency keys for selected state-changing operations.
+- Idempotency keys.
+
+Idempotency keys are introduced for selected operations where duplicate submissions could cause incorrect business transactions.
 
 These mechanisms should be introduced where business requirements justify them, not applied indiscriminately to every endpoint.
 
 ## 16. File Upload and Download
 
-If file handling is required by the approved requirements:
+File handling is supported only where required by the approved requirements.
+
+Where file handling is required:
 
 - Validate file extensions and actual content.
 - Enforce file-size limits.
@@ -292,20 +281,17 @@ If file handling is required by the approved requirements:
 - Store files outside the public web root or in approved storage.
 - Authorize every download.
 - Avoid exposing physical storage paths.
-- Apply malware scanning where appropriate.
-
-File storage requirements and provider remain pending.
 
 ## 17. CORS
 
-CORS must be configured for approved React frontend origins.
+CORS must be configured for explicitly configured React frontend origins only.
 
 Requirements:
 
 - Do not allow unrestricted origins in production.
+- Maintain separate origin configuration for development and production.
 - Allow only necessary HTTP methods.
 - Allow only required request headers.
-- Maintain environment-specific origin configuration.
 - Revisit CSRF protections if cookie-based authentication is introduced.
 
 CORS must not be treated as an authentication or authorization mechanism.
@@ -328,38 +314,11 @@ It should document:
 
 The OpenAPI specification will serve as an integration reference for the React frontend.
 
-## 19. Pending API Decisions
+Exposure policy:
 
-- API versioning strategy.
-- Final endpoint inventory.
-- Base URL conventions.
-- JSON naming conventions.
-- Standard response format.
-- Final Problem Details structure.
-- Pagination defaults and limits.
-- Date/time serialization conventions.
-- Rate-limiting policies.
-- File upload/download requirements.
-- Idempotency requirements for specific operations.
-- CORS origins.
-- API documentation exposure policy.
-
-These decisions must be finalized before the corresponding API contracts are considered approved.
-
-## 20. Related Documents
-
-| Document                        | Responsibility                |
-| ------------------------------- | ----------------------------- |
-| Requirements Specification      | Functional behavior           |
-| Technical Architecture & Design | Application structure         |
-| API Design                      | HTTP contracts                |
-| Security Design                 | Access control and protection |
-| Infrastructure & Deployment     | Runtime and hosting           |
-| Database Design                 | Persistence structure         |
+- Swagger/OpenAPI is enabled in development.
+- In production, documentation access is restricted to authorized users or public exposure is disabled.
 
 ---
 
 End of Document
-
-
-

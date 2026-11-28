@@ -1,4 +1,5 @@
 # Eye Camp System
+
 # Organization Management Requirements
 
 ## 1. Objective
@@ -44,10 +45,6 @@ The organization profile will initially support basic information.
 Proposed fields:
 
 - Organization Name
-- Organization Logo
-- Address
-- Contact Number
-- Email Address
 
 The exact mandatory and optional field definitions can be finalized during implementation.
 
@@ -62,9 +59,6 @@ Administrators can edit organization details at any time.
 This includes:
 
 - Organization Name
-- Logo
-- Address
-- Contact Information
 - Other supported profile fields
 
 No special authorization is required for changing the organization name.
@@ -85,15 +79,13 @@ The organization record must always exist.
 
 ## 6. Authorization Summary
 
-| Operation | Permission |
-|---|---|
-| View organization details | As permitted by application access |
-| Edit organization details | All Administrators |
-| Change organization name | All Administrators |
-| Change organization logo | All Administrators |
-| Deactivate organization | Not allowed |
-| Delete organization | Not allowed |
-| Create another organization | Not allowed |
+| Operation                   | Permission                         |
+| --------------------------- | ---------------------------------- |
+| View organization details   | As permitted by application access |
+| Edit organization details   | All Administrators                 |
+| Deactivate organization     | Not allowed                        |
+| Delete organization         | Not allowed                        |
+| Create another organization | Not allowed                        |
 
 ## 7. Implementation Notes
 

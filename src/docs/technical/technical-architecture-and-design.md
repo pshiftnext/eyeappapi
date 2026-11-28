@@ -4,7 +4,6 @@
 | ----------- | ----------------------- |
 | Document ID | EC-TADD-001             |
 | Version     | 1.1                     |
-| Status      | Draft                   |
 | Scope       | Backend                 |
 | Framework   | ASP.NET Core 10 Web API |
 | Database    | Microsoft SQL Server    |
@@ -42,15 +41,6 @@ The document defines:
 - FluentValidation.
 - Module communication through interfaces.
 - Team-level data isolation.
-
-### Out of Scope
-
-- React frontend implementation.
-- Detailed database schema and entity relationships.
-- Detailed API endpoint specifications.
-- Hosting-provider-specific infrastructure configuration.
-
-The React application is an API consumer. Backend API integration contracts are included in the technical scope.
 
 ## 3. Confirmed Technology Stack
 
@@ -106,6 +96,7 @@ EyeCamp/
 ```
 
 The actual business module names and boundaries must be derived from the approved Phase 1 Requirements Specification.
+
 ## 6. Project Responsibilities
 
 ### 6.1 EyeCamp.Domain
@@ -171,8 +162,6 @@ Rules:
 - May depend on Domain and Application.
 - Must not own application workflow orchestration.
 - Must not become a place for unrelated business logic.
-
-The `EyeCampDbContext` type and its `DbSet` surface are defined in Application so use cases can inject and query it without Application referencing Infrastructure. Infrastructure supplies provider setup, entity configurations, migrations, and the DI registration. Domain entities remain free of EF Core attributes and persistence concerns.
 
 ### 6.4 EyeCamp.API
 
@@ -303,7 +292,6 @@ A separate abstraction should be introduced only when it provides meaningful arc
 
 Application use cases must pass cancellation tokens to asynchronous EF Core operations, project read-only results to DTOs where practical, and keep HTTP concerns out of persistence code. Use no-tracking queries for read-only entity queries when change tracking is not needed; tracked queries are appropriate for updates within the request. Use `SaveChangesAsync` through the context to persist a use case's changes. EF Core's default transaction around a single `SaveChanges` is sufficient for ordinary writes; use an explicit transaction only when a use case needs multiple database operations to succeed or fail together. Keep transactions short and do not hold them across network calls.
 
-
 The Domain project must remain independent of EF Core. EF Core-specific entity configuration belongs in Infrastructure. Keep authorization checks in the application use case even when a global query filter limits visible rows; filters provide a default scope, not permission to perform an operation.
 
 ## 10. Module Communication
@@ -327,79 +315,45 @@ Confirmed decisions:
 
 - One SQL Server database.
 - One shared database schema.
-- One shared EyeCampDbContext.
 - EF Core for data access.
 - Entity configurations organized by module.
 
-Although the database is shared, logical module ownership must be maintained.
+Although the database is shared, logical module ownership must be maintained. A module should not freely modify another module's data simply because both use the same database.
 
-A module should not freely modify another module's data simply because both use the same database.
-
-Detailed database entities, relationships, constraints and indexes will be documented separately.
+The placement and responsibilities of `EyeCampDbContext` are described in Sections 6 and 9. Detailed database entities, relationships, constraints and indexes will be documented separately.
 
 ## 12. Team-Level Data Isolation
 
-EF Core Global Query Filters will be used for applicable team-scoped entities.
+Team-level data isolation is an architectural requirement. The application will use EF Core Global Query Filters for applicable team-scoped entities, with scope derived from trusted server-side authenticated context.
 
-The filtering scope must be derived from trusted server-side authenticated context.
-
-Principles:
-
-- TeamId and CampId must not be trusted solely because they are supplied by the client.
-- Global Query Filters provide default filtering.
-- Application services must still enforce authorization.
-- Missing or invalid scope must fail closed.
-- IgnoreQueryFilters() must be used only for explicitly authorized scenarios.
-- Administrative and background-job access must have separately designed scope rules.
-
+Global Query Filters provide default data filtering; they do not replace application-level authorization. The detailed scope-resolution, authorization, exception and filter-bypass requirements are defined in the Security Design Document.
 
 ## 13. Validation
 
-FluentValidation will be used for request validation.
+FluentValidation is the selected request-validation framework. Validators are organized by feature/module and run before application services process requests. Domain invariants remain enforced independently of request validation.
 
-Principles:
-
-- Validators will be organized by feature.
-- Validation must occur consistently before application services execute.
-- Complex and conditional validation rules should remain in validator classes.
-- Domain invariants must be enforced independently of request validation.
-- Database constraints will provide additional data-integrity protection.
+API request-validation conventions and error responses are defined in the API Design Document.
 
 ## 14. Authentication and Authorization
 
-JWT is the confirmed authentication mechanism.
+JWT is the confirmed authentication mechanism. The API project is responsible for configuring authentication and authorization middleware, while application use cases enforce authorization at the use-case boundary.
 
-The detailed design must define:
-
-- Token issuer.
-- Token audience.
-- Signing-key management.
-- Token expiration.
-- Claims.
-- Role and permission model.
-- Active camp/team context.
-
-Authentication identifies the user.
-
-Authorization determines what the user can do and which data the user can access.
-
-These concerns must remain separate.
+The authoritative token, role, permission, account-lifecycle and access-control requirements are defined in the Security Design Document. API-facing authentication and authorization conventions are defined in the API Design Document.
 
 ## 15. Cross-Cutting Concerns
 
-The application should provide consistent handling for:
+The application must provide consistent handling for concerns that span modules, including:
 
-- Structured logging.
+- Structured logging and request correlation.
 - Centralized exception handling.
-- Request correlation IDs.
-- Authentication and authorization.
-- Input validation.
+- Authentication and authorization integration.
+- Request validation.
 - Health checks.
 - Configuration management.
 - OpenAPI documentation.
 - Database migrations.
 
-Specific libraries should be selected only when needed.
+The detailed API, security and operational requirements for these concerns are owned by the API Design, Security Design and Infrastructure & Deployment documents respectively.
 
 ## 16. Implementation Principles
 
@@ -413,25 +367,7 @@ Specific libraries should be selected only when needed.
 8. Treat team-level data isolation as a security requirement.
 9. Record material architectural deviations.
 
-## 17. Pending Technical Decisions
-
-- Final module names and responsibilities.
-- Final placement and registration details for the Application-owned `EyeCampDbContext` type (including module-specific configuration composition).
-- JWT configuration.
-- Refresh-token and revocation strategy.
-- Role and permission model.
-- Active camp/team context resolution.
-- Administrative access rules.
-- API versioning.
-- Error response format.
-- Logging and monitoring provider.
-- File storage requirements.
-- Hosting provider.
-- Database migration deployment process.
-
-These decisions must not be treated as finalized until approved.
-
-## 18. Related Documents
+## 17. Related Documents
 
 | Document                        | Responsibility                                 |
 | ------------------------------- | ---------------------------------------------- |
@@ -440,10 +376,7 @@ These decisions must not be treated as finalized until approved.
 | API Design                      | How the frontend communicates with the backend |
 | Security Design                 | How access and data are protected              |
 | Infrastructure & Deployment     | How the application runs                       |
-| Database Design                 | How data is structured and stored              |
 
 ---
 
 End of Document
-
-
