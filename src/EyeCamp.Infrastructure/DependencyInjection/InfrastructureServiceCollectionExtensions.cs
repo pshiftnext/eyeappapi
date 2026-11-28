@@ -1,5 +1,9 @@
 using EyeCamp.Application.Persistence;
+using EyeCamp.Application.Security;
+using EyeCamp.Infrastructure.Persistence;
+using EyeCamp.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -13,6 +17,7 @@ public static class InfrastructureServiceCollectionExtensions
     )
     {
         services.ConfigureDatabase(configuration);
+        services.AddSingleton<IPasswordHashService, Pbkdf2PasswordHashService>();
 
         return services;
     }
@@ -40,6 +45,7 @@ public static class InfrastructureServiceCollectionExtensions
                         typeof(InfrastructureServiceCollectionExtensions).Assembly.GetName().Name!
                     )
             );
+            options.ReplaceService<IModelCustomizer, EntityConfigurationModelCustomizer>();
         });
     }
 }

@@ -1,3 +1,5 @@
+using EyeCamp.Application.Modules.Organizations.Services;
+using EyeCamp.Application.Modules.Users.Services;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -8,6 +10,8 @@ public static class ApplicationServiceCollectionExtensions
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddValidatorsFromAssembly(typeof(ApplicationServiceCollectionExtensions).Assembly);
+        services.AddScoped<OrganizationService>();
+        services.AddScoped<UserService>();
 
         return services;
     }
