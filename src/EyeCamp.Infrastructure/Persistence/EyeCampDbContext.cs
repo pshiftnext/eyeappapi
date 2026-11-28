@@ -1,12 +1,14 @@
+using EyeCamp.Application.Persistence;
 using EyeCamp.Domain.Common;
 using EyeCamp.Domain.Modules.Organizations;
 using EyeCamp.Domain.Modules.Users;
 using Microsoft.EntityFrameworkCore;
 
-namespace EyeCamp.Application.Persistence;
+namespace EyeCamp.Infrastructure.Persistence;
 
 public sealed class EyeCampDbContext(DbContextOptions<EyeCampDbContext> options)
-    : DbContext(options)
+    : DbContext(options),
+        IEyeCampDbContext
 {
     public DbSet<Organization> Organizations => Set<Organization>();
 

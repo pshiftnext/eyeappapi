@@ -26,7 +26,7 @@ Follow the documented **service-based Clean Architecture modular monolith**. Do 
 - Keep Application services focused on one coherent use case or workflow. They orchestrate the operation, authorization, validation boundaries, and persistence; avoid a single broad service for an entire module.
 - Keep Domain rules independent of API, Infrastructure, and EF Core.
 - Keep EF Core provider configuration, entity configurations, migrations, and external technical implementations in Infrastructure.
-- Preserve project references: Application may reference Domain and EF Core, but not API or Infrastructure; Infrastructure may reference Application and Domain; API is the composition root.
+- Preserve project references: Application may reference Domain and EF Core, but not API or Infrastructure; Infrastructure may reference Application and Domain; API is the composition root. Application owns `IEyeCampDbContext`; Infrastructure implements and registers it with the concrete `EyeCampDbContext`.
 - Organize code by approved business module and feature. Example folder names in architecture docs are illustrative; derive actual modules from the feature specs.
 
 ## Apply SOLID with judgment
@@ -37,13 +37,13 @@ Follow the documented **service-based Clean Architecture modular monolith**. Do 
 - **Interface Segregation:** keep interfaces small and purpose-specific.
 - **Dependency Inversion:** introduce interfaces at meaningful module or external-system boundaries. Do not require an interface for every service or class. Use constructor injection and depend on abstractions where a real boundary benefits from one.
 
-SOLID is a design check, not a reason to add layers, wrappers, or indirection without a concrete benefit. The documented direct use of `EyeCampDbContext` is intentional; do not add generic repository or unit-of-work wrappers around it.
+SOLID is a design check, not a reason to add layers, wrappers, or indirection without a concrete benefit. Use the established `IEyeCampDbContext` persistence boundary; do not add generic repository or unit-of-work wrappers around it.
 
 ## Persistence and access control
 
 - Use asynchronous EF Core operations and pass cancellation tokens.
 - Use no-tracking queries for read-only entity queries; project read results to DTOs where practical.
-- Persist through `EyeCampDbContext.SaveChangesAsync`. Rely on its normal transaction for a single save; add an explicit short transaction only when multiple database operations must succeed or fail together. Never hold a database transaction across network calls.
+- Inject `IEyeCampDbContext` and use its `DbSet` properties for EF Core LINQ queries. Persist through `IEyeCampDbContext.SaveChangesAsync`. Infrastructure supplies the concrete context. Rely on its normal transaction for a single save; add an explicit short transaction only when multiple database operations must succeed or fail together. Never hold a database transaction across network calls.
 - Enforce authorization in the application use case. Global query filters provide default team scope, not authorization. Derive camp/team scope from trusted server-side identity; fail closed when it is absent or invalid.
 - Do not access another module's internal service or persistence implementation. Communicate across modules through an explicitly exposed interface and define transaction ownership.
 

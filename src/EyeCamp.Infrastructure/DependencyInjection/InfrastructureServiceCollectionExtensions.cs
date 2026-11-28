@@ -38,14 +38,15 @@ public static class InfrastructureServiceCollectionExtensions
 
         services.AddDbContext<EyeCampDbContext>(options =>
         {
-            options.UseSqlServer(
-                connectionString,
-                sqlOptions =>
-                    sqlOptions.MigrationsAssembly(
-                        typeof(InfrastructureServiceCollectionExtensions).Assembly.GetName().Name!
-                    )
+            options.UseSqlServer(connectionString, sqlOptions =>
+                sqlOptions.MigrationsAssembly(
+                    typeof(InfrastructureServiceCollectionExtensions).Assembly.GetName().Name!
+                )
             );
             options.ReplaceService<IModelCustomizer, EntityConfigurationModelCustomizer>();
         });
+        services.AddScoped<IEyeCampDbContext>(serviceProvider =>
+            serviceProvider.GetRequiredService<EyeCampDbContext>()
+        );
     }
 }

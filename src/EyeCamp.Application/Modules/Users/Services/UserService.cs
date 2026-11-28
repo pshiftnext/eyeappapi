@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace EyeCamp.Application.Modules.Users.Services;
 
 public sealed class UserService(
-    EyeCampDbContext dbContext,
+    IEyeCampDbContext dbContext,
     IPasswordHashService passwordHashService
 )
 {

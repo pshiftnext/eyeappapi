@@ -1,4 +1,4 @@
-# Eye Camp â€“ Technical Architecture & Design Document
+# Eye Camp – Technical Architecture & Design Document
 
 | Property    | Value                   |
 | ----------- | ----------------------- |
@@ -127,7 +127,7 @@ Responsible for application workflows and business use cases.
 Contains:
 
 - Application services.
-- `EyeCampDbContext` and its `DbSet` surface, used by application use cases.
+- `IEyeCampDbContext`, the persistence contract used by application use cases.
 - Request and response DTOs.
 - Module interfaces.
 - Application-level abstractions.
@@ -138,9 +138,9 @@ Contains:
 Rules:
 
 - May depend on Domain.
-- May depend on Entity Framework Core and the application's `EyeCampDbContext` for use-case queries and persistence.
+- May depend on Entity Framework Core and `IEyeCampDbContext` for use-case queries and persistence. The interface exposes `DbSet` properties so application services can compose ordinary LINQ queries.
 - Must not depend on API.
-- Must not reference the Infrastructure project or its implementation classes. It deliberately depends on EF Core and its own `EyeCampDbContext` type as described in Section 9.
+- Must not reference the Infrastructure project or its implementation classes. The concrete context and provider configuration belong to Infrastructure; Application owns only the persistence interface.
 - Should not contain HTTP-specific concerns.
 - Should not duplicate domain business rules.
 
@@ -150,7 +150,7 @@ Responsible for technical implementations and external dependencies.
 
 Contains:
 
-- SQL Server provider configuration and registration for `EyeCampDbContext`.
+- Concrete `EyeCampDbContext`, SQL Server provider configuration, and registration of the context behind `IEyeCampDbContext`.
 - EF Core entity configurations.
 - EF Core migrations.
 - Infrastructure service implementations.
@@ -176,6 +176,7 @@ Contains:
 - Exception handling.
 - OpenAPI configuration.
 - Health endpoints.
+- The design-time reference to `Microsoft.EntityFrameworkCore.Design` (private asset), required because the API is the startup project for EF Core tooling. See Section 11.1.
 
 Rules:
 
@@ -196,15 +197,15 @@ API
  +------> Infrastructure (composition root)
 
 Application ------> Domain
-Application ------> Entity Framework Core (and its own EyeCampDbContext type)
+Application ------> Entity Framework Core + IEyeCampDbContext
 
-Infrastructure ---> Application
+Infrastructure ---> Application (implements IEyeCampDbContext)
 Infrastructure ---> Domain
 ```
 
-Infrastructure implementations will be registered through dependency injection.
+Infrastructure registers the concrete `EyeCampDbContext` and maps the Application-owned `IEyeCampDbContext` interface to that same scoped instance through dependency injection. Application services inject the interface. Application may use EF Core LINQ and async query operators through its `DbSet` properties; it does not reference the concrete context or Infrastructure.
 
-Project references must be reviewed to ensure Application does not reference Infrastructure. The Application-to-EF Core dependency is intentional; infrastructure owns the provider and persistence implementation details. This is a pragmatic boundary that preserves a framework-independent Domain while allowing use cases to express queries directly.
+Project references must be reviewed to ensure Application does not reference Infrastructure. The Application-to-EF Core dependency is intentional: Infrastructure owns context construction, provider configuration, entity configuration and migrations, while Application owns the interface required by its use cases. The Domain remains independent of EF Core.
 
 ## 8. Feature-Based Module Organization
 
@@ -214,31 +215,31 @@ Illustrative structure:
 
 ```text
 EyeCamp.Domain/
-â””â”€â”€ Modules/
-    â”œâ”€â”€ ModuleA/
-    â””â”€â”€ ModuleB/
+└── Modules/
+    ├── ModuleA/
+    └── ModuleB/
 
 EyeCamp.Application/
-â””â”€â”€ Modules/
-    â”œâ”€â”€ ModuleA/
-    â”‚   â”œâ”€â”€ Services/
-    â”‚   â”œâ”€â”€ Interfaces/
-    â”‚   â”œâ”€â”€ DTOs/
-    â”‚   â””â”€â”€ Validators/
-    â”‚
-    â””â”€â”€ ModuleB/
+└── Modules/
+    ├── ModuleA/
+    │   ├── Services/
+    │   ├── Interfaces/
+    │   ├── DTOs/
+    │   └── Validators/
+    │
+    └── ModuleB/
 
 EyeCamp.Infrastructure/
-â””â”€â”€ Modules/
-    â”œâ”€â”€ ModuleA/
-    â”‚   â””â”€â”€ Persistence/
-    â””â”€â”€ ModuleB/
+└── Modules/
+    ├── ModuleA/
+    │   └── Persistence/
+    └── ModuleB/
 
 EyeCamp.API/
-â””â”€â”€ Modules/
-    â”œâ”€â”€ ModuleA/
-    â”‚   â””â”€â”€ Controllers/
-    â””â”€â”€ ModuleB/
+└── Modules/
+    ├── ModuleA/
+    │   └── Controllers/
+    └── ModuleB/
 ```
 
 ModuleA and ModuleB are placeholders.
@@ -261,7 +262,10 @@ Controller
 Application Service
      |
      v
-EF Core DbContext
+IEyeCampDbContext (Application interface)
+     |
+     v
+EyeCampDbContext (Infrastructure)
      |
      v
 SQL Server
@@ -272,7 +276,8 @@ Principles:
 - Controllers handle HTTP concerns.
 - Application services implement use-case orchestration.
 - Business rules remain in appropriate domain/application components.
-- Services use EF Core DbContext directly for persistence.
+- Services inject `IEyeCampDbContext` and use EF Core LINQ directly for persistence queries.
+- Infrastructure implements the interface with the concrete `EyeCampDbContext` and registers the mapping in dependency injection.
 - Services should have focused responsibilities.
 
 ### Repository Pattern
@@ -288,7 +293,7 @@ EF Core already provides:
 
 We will avoid creating unnecessary repository abstractions that merely wrap DbContext.
 
-A separate abstraction should be introduced only when it provides meaningful architectural value, such as a domain-specific persistence operation or a genuine boundary between independently owned modules. Application use cases should inject `EyeCampDbContext` and use EF Core LINQ directly for ordinary queries and writes. Do not add repository or unit-of-work wrappers that merely forward DbContext calls. Reusable query composition may use focused `IQueryable<T>` extensions or specifications.
+A generic repository pattern will not be implemented. Application owns `IEyeCampDbContext`, which exposes the `DbSet` surface and save operation needed by current use cases. Application services inject this interface and use EF Core LINQ directly for ordinary queries and writes, including focused `IQueryable<T>` extensions or specifications where useful. Infrastructure owns and implements the concrete `EyeCampDbContext`, its provider setup, entity configurations and migrations, and maps the interface to the same scoped context instance. Do not add wrappers that merely forward DbContext calls.
 
 Application use cases must pass cancellation tokens to asynchronous EF Core operations, project read-only results to DTOs where practical, and keep HTTP concerns out of persistence code. Use no-tracking queries for read-only entity queries when change tracking is not needed; tracked queries are appropriate for updates within the request. Use `SaveChangesAsync` through the context to persist a use case's changes. EF Core's default transaction around a single `SaveChanges` is sufficient for ordinary writes; use an explicit transaction only when a use case needs multiple database operations to succeed or fail together. Keep transactions short and do not hold them across network calls.
 
@@ -320,7 +325,36 @@ Confirmed decisions:
 
 Although the database is shared, logical module ownership must be maintained. A module should not freely modify another module's data simply because both use the same database.
 
-The placement and responsibilities of `EyeCampDbContext` are described in Sections 6 and 9. Detailed database entities, relationships, constraints and indexes will be documented separately.
+The concrete `EyeCampDbContext` belongs to Infrastructure. Application owns `IEyeCampDbContext` and may use EF Core LINQ through that contract, as described in Sections 6, 7 and 9. Detailed database entities, relationships, constraints and indexes will be documented separately.
+
+### 11.1 Migrations and Design-Time Tooling
+
+EF Core migrations are created with `dotnet ef`, which runs a **startup project** to build the `DbContext` using the real configuration and dependency injection. The startup project must reference `Microsoft.EntityFrameworkCore.Design`.
+
+`EyeCamp.API` is the composition root: it calls `AddInfrastructure()`, which registers the concrete `EyeCampDbContext` (Infrastructure) and maps it to `IEyeCampDbContext` (Application), and it holds the connection string. It is therefore the startup project for migrations.
+
+Rules:
+
+- `Microsoft.EntityFrameworkCore.Design` is referenced in `EyeCamp.API` with `PrivateAssets="all"`. It is a development-time tooling dependency only: it is not published, not used by application code, and does not flow to other projects.
+- This reference does not change the dependency rules in Section 7. Application does not reference Infrastructure, and Domain remains free of EF Core.
+- The `DbContext`, entity configurations and migrations remain in `EyeCamp.Infrastructure`.
+- No design-time `DbContext` factory is used; migrations run with the same configuration as the application.
+- The `Microsoft.EntityFrameworkCore.Design` version and the `dotnet-ef` tool version must match the EF Core version in use.
+
+Commands:
+
+```powershell
+dotnet ef migrations add <Name> `
+    --project src/EyeCamp.Infrastructure `
+    --startup-project src/EyeCamp.API `
+    --context EyeCampDbContext `
+    --output-dir Persistence/Migrations
+
+dotnet ef database update `
+    --project src/EyeCamp.Infrastructure `
+    --startup-project src/EyeCamp.API `
+    --context EyeCampDbContext
+```
 
 ## 12. Team-Level Data Isolation
 

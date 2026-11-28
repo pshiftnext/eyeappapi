@@ -198,7 +198,7 @@ The detailed permission-to-role mapping is defined in the User Management & Role
 
 ## 6. Team-Level Patient Data Isolation
 
-Team-level isolation is a critical security requirement. The application uses `EyeCampDbContext` and EF Core Global Query Filters as described in the Technical Architecture & Design Document. The filters provide default query scoping; application use cases must still authorize each requested operation and validate resource ownership.
+Team-level isolation is a critical security requirement. Infrastructure's concrete `EyeCampDbContext` configures EF Core Global Query Filters; Application accesses persistence through `IEyeCampDbContext` and must still authorize each requested operation and validate resource ownership. The filters provide default query scoping, not authorization.
 
 ### 6.1 Trusted Scope Resolution
 

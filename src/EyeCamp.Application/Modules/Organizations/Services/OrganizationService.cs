@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EyeCamp.Application.Modules.Organizations.Services;
 
-public sealed class OrganizationService(EyeCampDbContext dbContext)
+public sealed class OrganizationService(IEyeCampDbContext dbContext)
 {
     public async Task<OrganizationResponse> CreateAsync(
         CreateOrganizationRequest request,

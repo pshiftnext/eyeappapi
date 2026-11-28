@@ -94,7 +94,7 @@ Requirements:
 
 Entity Framework Core migrations will manage database schema changes.
 
-The ownership of `EyeCampDbContext`, EF Core provider configuration, entity configurations and migrations is defined in the Technical Architecture & Design Document. This document governs how migrations are applied as part of deployment.
+Infrastructure owns the concrete `EyeCampDbContext`, EF Core provider configuration, entity configurations and migrations. Application owns `IEyeCampDbContext`, which Infrastructure implements and registers in dependency injection. These boundaries are defined in the Technical Architecture & Design Document. This document governs how migrations are applied as part of deployment.
 
 ## 7. Logging
 
