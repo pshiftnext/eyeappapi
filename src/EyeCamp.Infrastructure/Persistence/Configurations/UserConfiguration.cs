@@ -1,3 +1,4 @@
+using EyeCamp.Application.Modules.Users;
 using EyeCamp.Domain.Modules.Users;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -12,8 +13,15 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(user => user.FirstName).IsRequired().HasMaxLength(100);
         builder.Property(user => user.LastName).IsRequired().HasMaxLength(100);
         builder.Property(user => user.Username).IsRequired().HasMaxLength(100);
-        builder.HasIndex(user => user.Username).IsUnique();
+        builder
+            .HasIndex(user => user.Username)
+            .IsUnique()
+            .HasDatabaseName(UserConstraintNames.UsernameUniqueIndex);
         builder.Property(user => user.Email).IsRequired().HasMaxLength(320);
+        builder
+            .HasIndex(user => user.Email)
+            .IsUnique()
+            .HasDatabaseName(UserConstraintNames.EmailUniqueIndex);
         builder.Property(user => user.PasswordHash).IsRequired().HasMaxLength(500);
         builder.Property(user => user.CreatedAt).IsRequired();
         builder

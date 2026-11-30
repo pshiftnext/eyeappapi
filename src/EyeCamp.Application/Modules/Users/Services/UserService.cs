@@ -49,7 +49,15 @@ public sealed class UserService(
         );
 
         dbContext.Users.Add(user);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintViolationException exception)
+            when (exception.ConstraintName == UserConstraintNames.UsernameUniqueIndex)
+        {
+            throw UserExceptions.UsernameConflict();
+        }
         return ToResponse(user);
     }
 
@@ -112,7 +120,15 @@ public sealed class UserService(
         }
 
         user.UpdateProfile(request.FirstName, request.LastName, username, request.Email);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (UniqueConstraintViolationException exception)
+            when (exception.ConstraintName == UserConstraintNames.UsernameUniqueIndex)
+        {
+            throw UserExceptions.UsernameConflict();
+        }
         return ToResponse(user);
     }
 
@@ -130,25 +146,59 @@ public sealed class UserService(
             throw UserExceptions.UserNotFound();
         }
 
-        user.SetRoles(RoleMapping.ParseAll(request.Roles), DateTime.UtcNow);
+        var roles = RoleMapping.ParseAll(request.Roles);
+        if (
+            IsActiveOrganizationAdministrator(user)
+            && !roles.Contains(RoleName.OrganizationAdministrator)
+            && !await HasAnotherActiveOrganizationAdministratorAsync(id, cancellationToken)
+        )
+        {
+            throw UserExceptions.LastOrganizationAdministrator();
+        }
+
+        user.SetRoles(roles, DateTime.UtcNow);
         await dbContext.SaveChangesAsync(cancellationToken);
         return ToResponse(user);
     }
 
     public async Task DeactivateAsync(Guid id, CancellationToken cancellationToken)
     {
-        var user = await dbContext.Users.FirstOrDefaultAsync(
-            existing => existing.Id == id,
-            cancellationToken
-        );
+        var user = await dbContext
+            .Users.Include(existing => existing.Roles)
+            .FirstOrDefaultAsync(existing => existing.Id == id, cancellationToken);
         if (user is null)
         {
             throw UserExceptions.UserNotFound();
         }
 
+        if (
+            IsActiveOrganizationAdministrator(user)
+            && !await HasAnotherActiveOrganizationAdministratorAsync(id, cancellationToken)
+        )
+        {
+            throw UserExceptions.LastOrganizationAdministrator();
+        }
+
         user.Deactivate();
         await dbContext.SaveChangesAsync(cancellationToken);
     }
+
+    private async Task<bool> HasAnotherActiveOrganizationAdministratorAsync(
+        Guid userId,
+        CancellationToken cancellationToken
+    ) =>
+        await dbContext
+            .Users.AsNoTracking()
+            .AnyAsync(
+                user =>
+                    user.Id != userId
+                    && user.IsActive
+                    && user.Roles.Any(role => role.Role == RoleName.OrganizationAdministrator),
+                cancellationToken
+            );
+
+    private static bool IsActiveOrganizationAdministrator(User user) =>
+        user.IsActive && user.Roles.Any(role => role.Role == RoleName.OrganizationAdministrator);
 
     private static UserResponse ToResponse(User user) =>
         new(

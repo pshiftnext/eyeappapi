@@ -1,7 +1,10 @@
+using System.Text.RegularExpressions;
+using EyeCamp.Application.Exceptions;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Domain.Common;
 using EyeCamp.Domain.Modules.Organizations;
 using EyeCamp.Domain.Modules.Users;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace EyeCamp.Infrastructure.Persistence;
@@ -20,13 +23,42 @@ public sealed class EyeCampDbContext(DbContextOptions<EyeCampDbContext> options)
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
-    public override Task<int> SaveChangesAsync(
+    public override async Task<int> SaveChangesAsync(
         bool acceptAllChangesOnSuccess,
         CancellationToken cancellationToken = default
     )
     {
         SetUpdatedAtValues();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        catch (DbUpdateException exception)
+            when (TryGetUniqueConstraintViolation(exception, out var constraintName))
+        {
+            throw new UniqueConstraintViolationException(constraintName!, exception);
+        }
+    }
+
+    private static bool TryGetUniqueConstraintViolation(
+        DbUpdateException exception,
+        out string? constraintName
+    )
+    {
+        var sqlException = exception.InnerException as SqlException;
+        if (sqlException?.Number is not (2601 or 2627))
+        {
+            constraintName = null;
+            return false;
+        }
+
+        var match = Regex.Match(
+            sqlException.Message,
+            "(?:unique index|constraint) '([^']+)'",
+            RegexOptions.IgnoreCase
+        );
+        constraintName = match.Success ? match.Groups[1].Value : string.Empty;
+        return true;
     }
 
     private void SetUpdatedAtValues()
