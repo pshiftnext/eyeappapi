@@ -91,6 +91,23 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("EyeCamp.Domain.Modules.Users.UserRole", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "Role");
+
+                    b.ToTable("UserRole");
+                });
+
             modelBuilder.Entity("EyeCamp.Domain.Modules.Users.User", b =>
                 {
                     b.HasOne("EyeCamp.Domain.Modules.Organizations.Organization", "Organization")
@@ -102,9 +119,23 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
                     b.Navigation("Organization");
                 });
 
+            modelBuilder.Entity("EyeCamp.Domain.Modules.Users.UserRole", b =>
+                {
+                    b.HasOne("EyeCamp.Domain.Modules.Users.User", null)
+                        .WithMany("Roles")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("EyeCamp.Domain.Modules.Organizations.Organization", b =>
                 {
                     b.Navigation("Users");
+                });
+
+            modelBuilder.Entity("EyeCamp.Domain.Modules.Users.User", b =>
+                {
+                    b.Navigation("Roles");
                 });
 #pragma warning restore 612, 618
         }

@@ -28,12 +28,30 @@ Then inspect the existing code before writing anything new:
 Follow the documented **service-based Clean Architecture modular monolith**. Do not introduce MediatR or a command/query handler bus unless the user approves an architecture change. In this project, "handler" refers to an existing ASP.NET handler/filter or exception handler, not a mediator request handler.
 
 - Keep API controllers thin: handle HTTP binding and status/response concerns, then delegate to an Application service. Do not put business rules or direct database queries in controllers.
-- Keep Application services focused on one coherent use case or workflow. They orchestrate the operation, authorization, validation boundaries, and persistence; avoid a single broad service for an entire module.
+    - Inject at most 4 services through a controller constructor. Beyond that, either split the controller by feature area or inject per action with `[FromServices]`.
+    - Do not create facade classes that wrap several services, and do not add a mediator.
 - Keep Domain rules independent of API, Infrastructure, and EF Core.
 - Keep EF Core provider configuration, entity configurations, migrations, and external technical implementations in Infrastructure.
 - Preserve project references: Application may reference Domain and EF Core, but not API or Infrastructure; Infrastructure may reference Application and Domain; API is the composition root. Application owns `IEyeCampDbContext`; Infrastructure implements and registers it with the concrete `EyeCampDbContext`.
 - Organize business code by approved business module and feature. Example folder names in architecture docs are illustrative; derive actual modules from the feature specs.
 - Organize non-business shared code in each layer's `Common` folder (see next section).
+
+## Application services
+
+Service granularity depends on the kind of module:
+
+- **CRUD-style modules** (Users, Organizations, Schools): one service per resource is fine, for example `UserService` with create, get, list, update and deactivate. Name it `<Resource>Service`.
+- **Workflow modules** (screening visits, camps, referrals, synchronization): one service per use case, for example `SubmitVisitStageService`, with one public `ExecuteAsync` method. Name it `<UseCase>Service`.
+- Split a CRUD-style service when it passes about 6 public methods or 300 lines, or when its methods need different dependencies.
+
+Rules for every service:
+
+- A service orchestrates: load data, check state, call domain rules, persist, map to a response DTO. It has no HTTP types and no business rules that belong in the Domain.
+- Public methods are at most 25 lines. Extract well-named private methods. A mapping used by more than one method lives in one place (a private method or a mapper in the module).
+- Inject the concrete service into controllers. Do not create an interface for a service unless it sits at a real boundary: an external system, an implementation in Infrastructure, or a contract exposed to another module. Never create an interface that mirrors every public method.
+- Register services as scoped, following the existing registration pattern for the module.
+- Do not inject another module's service or query another module's tables. Reference other modules by ID. If a module needs data from another, add a small interface owned by the providing module and depend on that. Existing violations are not a pattern to copy: report them in the final summary and leave them unless the task is to fix them.
+- Existing code is not a style reference. If it conflicts with this skill, follow the skill and report the conflict.
 
 ## Shared code and utilities
 
@@ -78,7 +96,7 @@ Apply these with judgment. Do not split code into unreadable fragments just to s
 
 ## Apply SOLID with judgment
 
-- **Single Responsibility:** separate HTTP handling, use-case orchestration, domain rules, validation, and infrastructure work. Split services when responsibilities or reasons to change diverge.
+- **Single Responsibility:** separate HTTP handling, use-case orchestration, domain rules, validation, and infrastructure work. Split services when responsibilities or reasons to change diverge.See the Application services section for when to split.
 - **Open/Closed:** extend through focused components and established contracts when requirements evolve. Do not build generic frameworks for hypothetical features.
 - **Liskov Substitution:** keep implementations substitutable for their declared contracts and preserve contract invariants.
 - **Interface Segregation:** keep interfaces small and purpose-specific.

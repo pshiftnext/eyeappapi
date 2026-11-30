@@ -22,5 +22,14 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
             .HasForeignKey(user => user.OrganizationId)
             .OnDelete(DeleteBehavior.Restrict)
             .IsRequired();
+        builder
+            .HasMany(user => user.Roles)
+            .WithOne()
+            .HasForeignKey(userRole => userRole.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+        builder
+            .Navigation(user => user.Roles)
+            .HasField("_roles")
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }

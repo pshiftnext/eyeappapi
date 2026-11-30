@@ -43,13 +43,7 @@ These roles are intended for central administration and operational management.
 
 ## 5. Role Assignment Rules
 
-### USR-001: Single Role Per User
-
-Every user must have exactly one role.
-
-Multiple roles cannot be assigned to the same account.
-
-### USR-002: Strict Application Separation
+### USR-001: Strict Application Separation
 
 Mobile and Central roles have separate application access.
 
@@ -62,7 +56,7 @@ Application access must be enforced through authorization controls.
 
 ## 6. User Creation
 
-### USR-003: User Creation Permission
+### USR-002: User Creation Permission
 
 Only Organization Administrators can create users.
 
@@ -75,7 +69,7 @@ Camp Coordinators and Team Administrators cannot create user accounts.
 
 ## 7. Team Association
 
-### USR-004: Team-Based Camp Assignment
+### USR-003: Team-Based Camp Assignment
 
 Users are associated with camps through their team membership.
 
@@ -85,7 +79,7 @@ User → Team → Camp
 
 Direct user-to-camp assignment is not supported.
 
-### USR-005: Single Team Membership
+### USR-004: Single Team Membership
 
 A user can belong to only one team at a time.
 
@@ -93,17 +87,17 @@ Multiple simultaneous team memberships are not allowed.
 
 ## 8. User Deactivation
 
-### USR-006: Deactivation Permission
+### USR-005: Deactivation Permission
 
 Only Organization Administrators can deactivate users.
 
-### USR-007: No Reactivation
+### USR-006: No Reactivation
 
 Deactivated accounts cannot be reactivated.
 
 If a staff member leaves and later rejoins the organization, a new account must be created.
 
-### USR-008: Deactivation Behaviour
+### USR-007: Deactivation Behaviour
 
 When a user is deactivated:
 
@@ -117,7 +111,7 @@ Account status and team membership must be managed independently.
 
 ## 9. User Editing
 
-### USR-009: Edit User Details
+### USR-008: Edit User Details
 
 Organization Administrators can edit existing user information.
 
@@ -131,7 +125,7 @@ A user's role can be changed without requiring account deactivation or creation 
 
 ## 10. User Change History
 
-### USR-010: No Dedicated Change History
+### USR-009: No Dedicated Change History
 
 The system does not need to maintain a history of changes to user profile details or roles.
 
@@ -141,7 +135,7 @@ Other operational or security logs, if required, are separate concerns.
 
 ## 11. User Profile
 
-### USR-011: User Profile Fields
+### USR-010: User Profile Fields
 
 The following user profile fields are maintained:
 
@@ -161,7 +155,7 @@ Team membership is managed separately from the user profile.
 
 ## 12. Authentication and Password Management
 
-### USR-012: Authentication Method
+### USR-011: Authentication Method
 
 - Users authenticate with a username and password.
 - Passwords must be at least 12 characters long.
@@ -170,7 +164,7 @@ Team membership is managed separately from the user profile.
 
 ## 13. Role Permissions
 
-### USR-013: Permission Principles
+### USR-012: Permission Principles
 
 - Permissions are predefined for each role and enforced by backend authorization policies.
 - Permissions follow the principle of least privilege.

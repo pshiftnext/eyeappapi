@@ -5,6 +5,8 @@ namespace EyeCamp.Domain.Modules.Users;
 
 public sealed class User : IHasUpdatedAt
 {
+    private readonly List<UserRole> _roles = [];
+
     private User() { }
 
     public User(
@@ -15,6 +17,7 @@ public sealed class User : IHasUpdatedAt
         string username,
         string email,
         string passwordHash,
+        IEnumerable<RoleName> roles,
         DateTime createdAt
     )
     {
@@ -22,6 +25,7 @@ public sealed class User : IHasUpdatedAt
         OrganizationId = organizationId;
         UpdateProfile(firstName, lastName, username, email);
         PasswordHash = passwordHash;
+        SetRoles(roles, createdAt);
         CreatedAt = createdAt;
     }
 
@@ -30,6 +34,8 @@ public sealed class User : IHasUpdatedAt
     public Guid OrganizationId { get; private set; }
 
     public Organization Organization { get; private set; } = null!;
+
+    public IReadOnlyCollection<UserRole> Roles => _roles;
 
     public string FirstName { get; private set; } = null!;
 
@@ -62,4 +68,17 @@ public sealed class User : IHasUpdatedAt
     }
 
     public void Deactivate() => IsActive = false;
+
+    public void SetRoles(IEnumerable<RoleName> roles, DateTime now)
+    {
+        ArgumentNullException.ThrowIfNull(roles);
+        var distinctRoles = roles.Distinct().ToArray();
+        if (distinctRoles.Length == 0)
+        {
+            throw new ArgumentException("A user must have at least one role.", nameof(roles));
+        }
+
+        _roles.Clear();
+        _roles.AddRange(distinctRoles.Select(role => new UserRole(Id, role, now)));
+    }
 }

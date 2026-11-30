@@ -46,6 +46,15 @@ public sealed class UsersController(UserService userService) : ControllerBase
         CancellationToken cancellationToken
     ) => Ok(await userService.UpdateAsync(id, request, cancellationToken));
 
+    [HttpPut("{id:guid}/roles")]
+    [ProducesResponseType<UserResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<UserResponse>> UpdateRoles(
+        Guid id,
+        UpdateUserRolesRequest request,
+        CancellationToken cancellationToken
+    ) => Ok(await userService.UpdateRolesAsync(id, request, cancellationToken));
+
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

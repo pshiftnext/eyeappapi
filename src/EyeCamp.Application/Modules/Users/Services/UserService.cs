@@ -1,6 +1,7 @@
 using EyeCamp.Application.Common.Models;
 using EyeCamp.Application.Exceptions;
 using EyeCamp.Application.Modules.Users.DTOs;
+using EyeCamp.Application.Modules.Users.Roles;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Application.Security;
 using EyeCamp.Domain.Modules.Users;
@@ -21,7 +22,7 @@ public sealed class UserService(
         var username = request.Username.Trim();
         if (await dbContext.Users.AnyAsync(user => user.Username == username, cancellationToken))
         {
-            throw UsernameConflict();
+            throw UserExceptions.UsernameConflict();
         }
         // CURRENTLY DIRECTLY ACCESSED ORGANIZATION WILL BE FIXED LATER
         var organizationId = await dbContext
@@ -43,6 +44,7 @@ public sealed class UserService(
             username,
             request.Email,
             passwordHashService.Hash(request.Password),
+            RoleMapping.ParseAll(request.Roles),
             DateTime.UtcNow
         );
 
@@ -57,45 +59,31 @@ public sealed class UserService(
         CancellationToken cancellationToken
     )
     {
-        var users = dbContext.Users.AsNoTracking();
+        var users = dbContext.Users.Include(user => user.Roles).AsNoTracking();
         var totalCount = await users.CountAsync(cancellationToken);
         var items = await users
             .OrderBy(user => user.Username)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(user => new UserResponse(
-                user.Id,
-                user.FirstName,
-                user.LastName,
-                user.Username,
-                user.Email,
-                user.IsActive,
-                user.CreatedAt,
-                user.UpdatedAt
-            ))
             .ToListAsync(cancellationToken);
 
-        return new PagedResult<UserResponse>(items, page, pageSize, totalCount);
+        return new PagedResult<UserResponse>(
+            items.Select(ToResponse).ToArray(),
+            page,
+            pageSize,
+            totalCount
+        );
     }
 
     public async Task<UserResponse> GetAsync(Guid id, CancellationToken cancellationToken)
     {
         var user = await dbContext
-            .Users.AsNoTracking()
+            .Users.Include(user => user.Roles)
+            .AsNoTracking()
             .Where(user => user.Id == id)
-            .Select(user => new UserResponse(
-                user.Id,
-                user.FirstName,
-                user.LastName,
-                user.Username,
-                user.Email,
-                user.IsActive,
-                user.CreatedAt,
-                user.UpdatedAt
-            ))
             .FirstOrDefaultAsync(cancellationToken);
 
-        return user ?? throw UserNotFound();
+        return user is null ? throw UserExceptions.UserNotFound() : ToResponse(user);
     }
 
     public async Task<UserResponse> UpdateAsync(
@@ -104,10 +92,12 @@ public sealed class UserService(
         CancellationToken cancellationToken
     )
     {
-        var user = await dbContext.Users.FindAsync([id], cancellationToken);
+        var user = await dbContext
+            .Users.Include(existing => existing.Roles)
+            .FirstOrDefaultAsync(existing => existing.Id == id, cancellationToken);
         if (user is null)
         {
-            throw UserNotFound();
+            throw UserExceptions.UserNotFound();
         }
 
         var username = request.Username.Trim();
@@ -118,7 +108,7 @@ public sealed class UserService(
             )
         )
         {
-            throw UsernameConflict();
+            throw UserExceptions.UsernameConflict();
         }
 
         user.UpdateProfile(request.FirstName, request.LastName, username, request.Email);
@@ -126,12 +116,34 @@ public sealed class UserService(
         return ToResponse(user);
     }
 
-    public async Task DeactivateAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<UserResponse> UpdateRolesAsync(
+        Guid id,
+        UpdateUserRolesRequest request,
+        CancellationToken cancellationToken
+    )
     {
-        var user = await dbContext.Users.FindAsync([id], cancellationToken);
+        var user = await dbContext
+            .Users.Include(existing => existing.Roles)
+            .FirstOrDefaultAsync(existing => existing.Id == id, cancellationToken);
         if (user is null)
         {
-            throw UserNotFound();
+            throw UserExceptions.UserNotFound();
+        }
+
+        user.SetRoles(RoleMapping.ParseAll(request.Roles), DateTime.UtcNow);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return ToResponse(user);
+    }
+
+    public async Task DeactivateAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var user = await dbContext.Users.FirstOrDefaultAsync(
+            existing => existing.Id == id,
+            cancellationToken
+        );
+        if (user is null)
+        {
+            throw UserExceptions.UserNotFound();
         }
 
         user.Deactivate();
@@ -147,12 +159,9 @@ public sealed class UserService(
             user.Email,
             user.IsActive,
             user.CreatedAt,
-            user.UpdatedAt
+            user.UpdatedAt,
+            user.Roles.Select(userRole => RoleMapping.ToResponse(userRole.Role))
+                .OrderBy(role => role.Code, StringComparer.Ordinal)
+                .ToArray()
         );
-
-    private static BusinessConflictException UsernameConflict() =>
-        new("user.username_conflict", "That username is already in use.");
-
-    private static BusinessNotFoundException UserNotFound() =>
-        new("user.not_found", "The user was not found.");
 }

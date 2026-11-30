@@ -139,7 +139,7 @@ Principles:
 
 ### 5.1 Roles
 
-The application supports twelve predefined roles. Every user has exactly one role.
+The application supports twelve predefined roles.
 
 Mobile team roles:
 

@@ -5,8 +5,13 @@ public sealed record CreateUserRequest(
     string LastName,
     string Username,
     string Email,
-    string Password
+    string Password,
+    IReadOnlyCollection<string> Roles
 );
+
+public sealed record UpdateUserRolesRequest(IReadOnlyCollection<string> Roles);
+
+public sealed record RoleResponse(string Code, string DisplayName);
 
 public sealed record UpdateUserRequest(
     string FirstName,
@@ -23,5 +28,6 @@ public sealed record UserResponse(
     string Email,
     bool IsActive,
     DateTime CreatedAt,
-    DateTime? UpdatedAt
+    DateTime? UpdatedAt,
+    IReadOnlyCollection<RoleResponse> Roles
 );
