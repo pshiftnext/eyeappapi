@@ -1,4 +1,5 @@
 using EyeCamp.Domain.Common;
+using EyeCamp.Domain.Modules.Organizations;
 
 namespace EyeCamp.Domain.Modules.Users;
 
@@ -8,6 +9,7 @@ public sealed class User : IHasUpdatedAt
 
     public User(
         Guid id,
+        Guid organizationId,
         string firstName,
         string lastName,
         string username,
@@ -17,12 +19,17 @@ public sealed class User : IHasUpdatedAt
     )
     {
         Id = id;
+        OrganizationId = organizationId;
         UpdateProfile(firstName, lastName, username, email);
         PasswordHash = passwordHash;
         CreatedAt = createdAt;
     }
 
     public Guid Id { get; private set; }
+
+    public Guid OrganizationId { get; private set; }
+
+    public Organization Organization { get; private set; } = null!;
 
     public string FirstName { get; private set; } = null!;
 

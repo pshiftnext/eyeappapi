@@ -23,9 +23,21 @@ public sealed class UserService(
         {
             throw UsernameConflict();
         }
+        // CURRENTLY DIRECTLY ACCESSED ORGANIZATION WILL BE FIXED LATER
+        var organizationId = await dbContext
+            .Organizations.Select(organization => organization.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (organizationId == Guid.Empty)
+        {
+            throw new BusinessNotFoundException(
+                "organization.not_found",
+                "The organization was not found."
+            );
+        }
 
         var user = new User(
             Guid.NewGuid(),
+            organizationId,
             request.FirstName,
             request.LastName,
             username,
