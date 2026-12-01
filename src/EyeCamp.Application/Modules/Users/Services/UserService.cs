@@ -1,6 +1,7 @@
 using EyeCamp.Application.Common.Models;
 using EyeCamp.Application.Exceptions;
 using EyeCamp.Application.Modules.Users.DTOs;
+using EyeCamp.Application.Modules.Users.Exceptions;
 using EyeCamp.Application.Modules.Users.Roles;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Application.Security;

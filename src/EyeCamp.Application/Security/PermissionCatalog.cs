@@ -1,0 +1,16 @@
+using EyeCamp.Application.Modules.Users;
+
+namespace EyeCamp.Application.Security;
+
+public static class PermissionCatalog
+{
+    // Add every new permission constant here.
+    public static IReadOnlyCollection<string> All { get; } =
+    [
+        UserPermissions.View,
+        UserPermissions.Create,
+        UserPermissions.Edit,
+        UserPermissions.Deactivate,
+        UserPermissions.ChangeRole,
+    ];
+}

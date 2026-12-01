@@ -9,4 +9,6 @@ public interface ICurrentUser
     Guid OrganizationId { get; }
 
     IReadOnlyCollection<RoleName> Roles { get; }
+
+    bool HasPermission(string permission);
 }

@@ -7,8 +7,10 @@ using EyeCamp.Domain.Modules.Users;
 
 namespace EyeCamp.API.Security;
 
-public sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
+internal sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
 {
+    private IReadOnlySet<string>? _permissions;
+
     private ClaimsPrincipal Principal =>
         httpContextAccessor.HttpContext?.User is { Identity.IsAuthenticated: true } principal
             ? principal
@@ -25,6 +27,9 @@ public sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICur
             .Where(role => role.HasValue)
             .Select(role => role!.Value)
             .ToArray();
+
+    public bool HasPermission(string permission) =>
+        (_permissions ??= RolePermissionMap.GetPermissions(Roles)).Contains(permission);
 
     private Guid ReadGuidClaim(string claimType)
     {

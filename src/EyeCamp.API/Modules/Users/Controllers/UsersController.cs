@@ -1,4 +1,6 @@
+using EyeCamp.API.Security;
 using EyeCamp.Application.Common.Models;
+using EyeCamp.Application.Modules.Users;
 using EyeCamp.Application.Modules.Users.DTOs;
 using EyeCamp.Application.Modules.Users.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -10,6 +12,7 @@ namespace EyeCamp.API.Modules.Users.Controllers;
 public sealed class UsersController(UserService userService) : ControllerBase
 {
     [HttpPost]
+    [HasPermission(UserPermissions.Create)]
     [ProducesResponseType<UserResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<UserResponse>> Create(
@@ -22,6 +25,7 @@ public sealed class UsersController(UserService userService) : ControllerBase
     }
 
     [HttpGet]
+    [HasPermission(UserPermissions.View)]
     [ProducesResponseType<PagedResult<UserResponse>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<PagedResult<UserResponse>>> GetPage(
         [FromQuery] PaginationRequest request,
@@ -29,6 +33,7 @@ public sealed class UsersController(UserService userService) : ControllerBase
     ) => Ok(await userService.GetPageAsync(request.Page, request.PageSize, cancellationToken));
 
     [HttpGet("{id:guid}")]
+    [HasPermission(UserPermissions.View)]
     [ProducesResponseType<UserResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<UserResponse>> Get(
@@ -37,6 +42,7 @@ public sealed class UsersController(UserService userService) : ControllerBase
     ) => Ok(await userService.GetAsync(id, cancellationToken));
 
     [HttpPut("{id:guid}")]
+    [HasPermission(UserPermissions.Edit)]
     [ProducesResponseType<UserResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
@@ -47,6 +53,7 @@ public sealed class UsersController(UserService userService) : ControllerBase
     ) => Ok(await userService.UpdateAsync(id, request, cancellationToken));
 
     [HttpPut("{id:guid}/roles")]
+    [HasPermission(UserPermissions.ChangeRole)]
     [ProducesResponseType<UserResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<UserResponse>> UpdateRoles(
@@ -56,6 +63,7 @@ public sealed class UsersController(UserService userService) : ControllerBase
     ) => Ok(await userService.UpdateRolesAsync(id, request, cancellationToken));
 
     [HttpDelete("{id:guid}")]
+    [HasPermission(UserPermissions.Deactivate)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Deactivate(Guid id, CancellationToken cancellationToken)

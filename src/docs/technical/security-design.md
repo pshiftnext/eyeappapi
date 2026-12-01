@@ -283,7 +283,7 @@ Encryption:
 - Users authenticate with a username and password.
 - Passwords must never be stored in plaintext.
 - Use a secure, salted password-hashing implementation.
-- Passwords must be at least 12 characters long.
+- Passwords must be at least 8 characters long.
 - Rate-limit authentication attempts.
 - Avoid revealing whether an account exists through authentication error messages.
 - Deactivated accounts must not be able to authenticate.

@@ -12,7 +12,7 @@ public sealed class CreateUserRequestValidator : AbstractValidator<CreateUserReq
         RuleFor(request => request.LastName).NotEmpty().MaximumLength(100);
         RuleFor(request => request.Username).NotEmpty().MaximumLength(100);
         RuleFor(request => request.Email).NotEmpty().EmailAddress().MaximumLength(320);
-        RuleFor(request => request.Password).NotEmpty().MinimumLength(12);
+        RuleFor(request => request.Password).NotEmpty().MinimumLength(8);
         RuleFor(request => request.Roles).NotEmpty();
         RuleFor(request => request.Roles)
             .Must(UserRoleValidation.HaveNoDuplicates)

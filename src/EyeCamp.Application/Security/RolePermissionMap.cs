@@ -1,0 +1,73 @@
+using EyeCamp.Application.Modules.Users;
+using EyeCamp.Domain.Modules.Users;
+
+namespace EyeCamp.Application.Security;
+
+public static class RolePermissionMap
+{
+    private static readonly IReadOnlyDictionary<RoleName, string[]> PermissionsByRole =
+        new Dictionary<RoleName, string[]>
+        {
+            [RoleName.RegistrationOperator] = [],
+            [RoleName.VisionTechnician] = [],
+            [RoleName.Doctor] = [],
+            [RoleName.PrescriptionSpecialist] = [],
+            [RoleName.TeamAdministrator] = [],
+            [RoleName.OrganizationAdministrator] =
+            [
+                UserPermissions.View,
+                UserPermissions.Create,
+                UserPermissions.Edit,
+                UserPermissions.Deactivate,
+                UserPermissions.ChangeRole,
+            ],
+            [RoleName.CampCoordinator] = [],
+            [RoleName.ClinicalSupervisor] = [],
+            [RoleName.ReportingUser] = [],
+            [RoleName.Auditor] = [],
+            [RoleName.ReferralCoordinator] = [],
+            [RoleName.SpectacleDistributionCoordinator] = [],
+        };
+
+    static RolePermissionMap()
+    {
+        var duplicates = PermissionCatalog
+            .All.GroupBy(permission => permission)
+            .Where(group => group.Count() > 1)
+            .Select(group => group.Key)
+            .ToArray();
+        if (duplicates.Length > 0)
+        {
+            throw new InvalidOperationException(
+                $"Permission catalog contains duplicates: {string.Join(", ", duplicates)}."
+            );
+        }
+
+        var missingRoles = Enum.GetValues<RoleName>().Except(PermissionsByRole.Keys).ToArray();
+        if (missingRoles.Length > 0)
+        {
+            throw new InvalidOperationException(
+                $"Role permission map has no entry for: {string.Join(", ", missingRoles)}."
+            );
+        }
+
+        var unknownPermissions = PermissionsByRole
+            .Values.SelectMany(permissions => permissions)
+            .Except(PermissionCatalog.All)
+            .ToArray();
+        if (unknownPermissions.Length > 0)
+        {
+            throw new InvalidOperationException(
+                $"Role permission map contains uncatalogued permissions: {string.Join(", ", unknownPermissions)}."
+            );
+        }
+    }
+
+    public static void Validate() { }
+
+    public static IReadOnlySet<string> GetPermissions(IEnumerable<RoleName> roles) =>
+        roles
+            .Where(PermissionsByRole.ContainsKey)
+            .SelectMany(role => PermissionsByRole[role])
+            .ToHashSet(StringComparer.Ordinal);
+}

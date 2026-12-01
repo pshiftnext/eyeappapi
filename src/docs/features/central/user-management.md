@@ -158,7 +158,7 @@ Team membership is managed separately from the user profile.
 ### USR-011: Authentication Method
 
 - Users authenticate with a username and password.
-- Passwords must be at least 12 characters long.
+- Passwords must be at least 8 characters long.
 - Passwords must be stored using secure password hashing.
 - Token settings (issuer, audience, signing, lifetime and claims) follow the Security Design Document.
 

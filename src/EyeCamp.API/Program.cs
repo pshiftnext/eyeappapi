@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using System.Text;
+using EyeCamp.API.DependencyInjection;
 using EyeCamp.API.ExceptionHandling;
 using EyeCamp.API.Filters;
 using EyeCamp.API.Middleware;
@@ -45,15 +46,14 @@ builder.Services.AddProblemDetails(options =>
 {
     options.CustomizeProblemDetails = context =>
     {
-        context.ProblemDetails.Extensions["traceId"] =
-            Activity.Current?.TraceId.ToString() ?? context.HttpContext.TraceIdentifier;
+        context.ProblemDetails.Extensions["traceId"] = Activity.Current?.TraceId.ToString()
+            ?? context.HttpContext.TraceIdentifier;
     };
 });
 builder.Services.AddHealthChecks();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
-var jwtOptions =
-    builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
+var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>()
     ?? throw new InvalidOperationException("The Jwt configuration section is required.");
 builder
     .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -92,15 +92,13 @@ builder
                     Instance = context.Request.Path,
                 };
                 problem.Extensions["code"] = "auth.unauthorized";
-                problem.Extensions["traceId"] =
-                    Activity.Current?.TraceId.ToString() ?? context.HttpContext.TraceIdentifier;
+                problem.Extensions["traceId"] = Activity.Current?.TraceId.ToString()
+                    ?? context.HttpContext.TraceIdentifier;
                 await context.Response.WriteAsJsonAsync(problem);
             },
         };
     });
-builder.Services.AddAuthorization(options =>
-    options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build()
-);
+builder.Services.AddPermissionAuthorization();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 
