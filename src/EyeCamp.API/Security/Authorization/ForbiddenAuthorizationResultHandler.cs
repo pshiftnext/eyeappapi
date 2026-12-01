@@ -2,7 +2,7 @@ using EyeCamp.Application.Security.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 
-namespace EyeCamp.API.Security;
+namespace EyeCamp.API.Security.Authorization;
 
 internal sealed class ForbiddenAuthorizationResultHandler : IAuthorizationMiddlewareResultHandler
 {

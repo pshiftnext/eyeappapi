@@ -40,24 +40,13 @@ The application must ensure:
 
 ## 3. Confirmed Security Decisions
 
-| Area                       | Decision                                                                                             |
-| -------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Authentication             | JWT with username/password login                                                                     |
-| JWT signing algorithm      | HS256                                                                                                |
-| Access-token lifetime      | 1440 minutes (24 hours)                                                                              |
-| Refresh tokens             | Not used                                                                                             |
-| User registration          | No public registration; Organization Administrator-managed                                           |
-| Roles                      | 12 predefined roles (5 mobile, 7 central); one role per user                                         |
-| Application separation     | Mobile roles access the Mobile App only; central roles access the Central Administration portal only |
-| Authorization model        | Predefined roles; backend policy-based authorization; least privilege                                |
-| Team membership            | One team per user; camp derived via User → Team → Camp                                               |
-| Account deactivation       | Permanent; no reactivation                                                                           |
-| Team data filtering        | EF Core Global Query Filters                                                                         |
-| Application authorization  | Required in addition to query filters                                                                |
-| Patient record isolation   | Team-level isolation                                                                                 |
-| Cross-team patient sharing | Not permitted                                                                                        |
-| Field-level encryption     | Not required initially                                                                               |
-| Rate limiting              | Enabled, with configurable limits                                                                    |
+| Area                 | Decision                                                              |
+| -------------------- | --------------------------------------------------------------------- |
+| Roles                | 12 predefined roles (5 mobile, 7 central); one role per user          |
+| Authorization model  | Predefined roles; backend policy-based authorization; least privilege |
+| Team membership      | One team per user; camp derived via User → Team → Camp                |
+| Account deactivation | Permanent; no reactivation                                            |
+| Rate limiting        | Enabled, with configurable limits                                     |
 
 ## 4. Authentication Architecture
 
@@ -102,14 +91,14 @@ Sensitive patient or clinical information must not be stored in JWT claims.
 
 ### 4.3 Token Lifetime and Signing
 
-- Access tokens are valid for 1440 minutes (24 hours).
+- Access tokens are valid for 720 minutes (12 hours).
 - Refresh tokens are not used. Users must authenticate again after the access token expires.
 - Tokens are signed using HS256 with a strong, randomly generated secret stored in `appsettings.json`.
 - The production signing secret must not be committed to source control. Provide it through environment-specific configuration or an environment variable that overrides the value in `appsettings.json`.
 
 ### 4.4 Account Status Enforcement
 
-Deactivation must disable access immediately, but access tokens remain valid for up to 24 hours and are not revoked.
+Deactivation must disable access immediately, but access tokens remain valid for up to 12 hours and are not revoked.
 
 Therefore, the backend must verify on every authenticated request that:
 

@@ -2,7 +2,9 @@ using System.Security.Claims;
 using EyeCamp.Application.Exceptions;
 using EyeCamp.Application.Modules.Users.Roles;
 using EyeCamp.Application.Security;
+using EyeCamp.Application.Security.Authorization;
 using EyeCamp.Application.Security.Exceptions;
+using EyeCamp.Application.Security.Token;
 using EyeCamp.Domain.Modules.Users;
 
 namespace EyeCamp.API.Security;

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 
-namespace EyeCamp.API.Security;
+namespace EyeCamp.API.Security.Authorization;
 
 public sealed class HasPermissionAttribute : AuthorizeAttribute
 {

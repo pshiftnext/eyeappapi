@@ -1,5 +1,5 @@
-using EyeCamp.API.Security;
-using EyeCamp.Application.Security;
+using EyeCamp.API.Security.Authorization;
+using EyeCamp.Application.Security.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 

@@ -1,4 +1,5 @@
 using EyeCamp.API.Security;
+using EyeCamp.API.Security.Authorization;
 using EyeCamp.Application.Common.Models;
 using EyeCamp.Application.Modules.Users;
 using EyeCamp.Application.Modules.Users.DTOs;

@@ -8,6 +8,7 @@ using EyeCamp.API.Security;
 using EyeCamp.Application.DependencyInjection;
 using EyeCamp.Application.Exceptions;
 using EyeCamp.Application.Security;
+using EyeCamp.Application.Security.Token;
 using EyeCamp.Infrastructure.DependencyInjection;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;

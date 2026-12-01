@@ -4,6 +4,7 @@ using EyeCamp.Application.Modules.Users.Authentication.Exceptions;
 using EyeCamp.Application.Modules.Users.Roles;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Application.Security;
+using EyeCamp.Application.Security.Token;
 using Microsoft.EntityFrameworkCore;
 
 namespace EyeCamp.Application.Modules.Users.Authentication;

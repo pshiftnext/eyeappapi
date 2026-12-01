@@ -1,5 +1,6 @@
 using EyeCamp.Application.Persistence;
 using EyeCamp.Application.Security;
+using EyeCamp.Application.Security.Token;
 using EyeCamp.Infrastructure.Persistence;
 using EyeCamp.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;

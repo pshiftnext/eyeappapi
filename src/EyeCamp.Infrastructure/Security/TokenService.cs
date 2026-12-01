@@ -1,6 +1,6 @@
 using System.Text;
 using EyeCamp.Application.Modules.Users.Roles;
-using EyeCamp.Application.Security;
+using EyeCamp.Application.Security.Token;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 

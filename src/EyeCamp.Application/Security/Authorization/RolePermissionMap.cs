@@ -1,7 +1,7 @@
 using EyeCamp.Application.Modules.Users;
 using EyeCamp.Domain.Modules.Users;
 
-namespace EyeCamp.Application.Security;
+namespace EyeCamp.Application.Security.Authorization;
 
 public static class RolePermissionMap
 {

@@ -1,6 +1,6 @@
 using EyeCamp.Application.Modules.Users;
 
-namespace EyeCamp.Application.Security;
+namespace EyeCamp.Application.Security.Authorization;
 
 public static class PermissionCatalog
 {

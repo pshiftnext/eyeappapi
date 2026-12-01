@@ -1,7 +1,7 @@
 using EyeCamp.Application.Security;
 using Microsoft.AspNetCore.Authorization;
 
-namespace EyeCamp.API.Security;
+namespace EyeCamp.API.Security.Authorization;
 
 internal sealed class PermissionAuthorizationHandler(ICurrentUser currentUser)
     : AuthorizationHandler<PermissionRequirement>

@@ -1,4 +1,4 @@
-namespace EyeCamp.Application.Security;
+namespace EyeCamp.Application.Security.Token;
 
 public static class AuthClaimTypes
 {
