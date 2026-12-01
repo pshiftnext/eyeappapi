@@ -20,3 +20,6 @@ public sealed class BusinessConflictException(string code, string message)
 
 public sealed class BusinessForbiddenException(string code, string message)
     : BusinessException(code, message) { }
+
+public sealed class BusinessUnauthorizedException(string code, string message)
+    : BusinessException(code, message) { }

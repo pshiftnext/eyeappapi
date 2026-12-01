@@ -109,7 +109,7 @@ SOLID is a design check, not a reason to add layers, wrappers, or indirection wi
 - Use asynchronous EF Core operations and pass cancellation tokens.
 - Use no-tracking queries for read-only entity queries; project read results to DTOs where practical.
 - Inject `IEyeCampDbContext` and use its `DbSet` properties for EF Core LINQ queries. Persist through `IEyeCampDbContext.SaveChangesAsync`. Infrastructure supplies the concrete context. Rely on its normal transaction for a single save; add an explicit short transaction only when multiple database operations must succeed or fail together. Never hold a database transaction across network calls.
-- Enforce authorization in the application use case. Global query filters provide default team scope, not authorization. Derive camp/team scope from trusted server-side identity; fail closed when it is absent or invalid.
+- Global query filters provide default team scope, not authorization. Derive camp/team scope from trusted server-side identity; fail closed when it is absent or invalid.
 - Do not access another module's internal service or persistence implementation. Communicate across modules through an explicitly exposed interface and define transaction ownership. This rule applies to business services and persistence; generic helpers belong in `Common` and are shared freely.
 
 ## API, validation, and failures
@@ -137,6 +137,9 @@ Review every new or changed class and method against this checklist:
 - Is any file or class named `Helper`, `Util`, `Manager`, or `Misc` inside a business module?
 - Is anything duplicated across modules or features?
 - Is any method too long, too deeply nested, over-parameterized, or poorly named?
+- Does any file contain more than one top-level type?
+- Is any exception, options class or DTO declared beside its consumer?
+- Does Program.cs contain more than one-line calls for any concern?
 - Are there magic numbers or strings, commented-out code, or swallowed exceptions?
 - Do the project references and dependency directions still follow the architecture rules?
 - Was CSharpier run on the changed C# files?

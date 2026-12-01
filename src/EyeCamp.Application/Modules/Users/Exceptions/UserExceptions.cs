@@ -1,6 +1,8 @@
 using EyeCamp.Application.Exceptions;
 
-internal class UserExceptions
+namespace EyeCamp.Application.Modules.Users.Exceptions;
+
+internal static class UserExceptions
 {
     public static BusinessConflictException UsernameConflict() =>
         new("user.username_conflict", "That username is already in use.");

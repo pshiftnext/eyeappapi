@@ -11,7 +11,8 @@ namespace EyeCamp.Application.Modules.Users.Services;
 
 public sealed class UserService(
     IEyeCampDbContext dbContext,
-    IPasswordHashService passwordHashService
+    IPasswordHashService passwordHashService,
+    ICurrentUser currentUser
 )
 {
     public async Task<UserResponse> CreateAsync(
@@ -24,21 +25,9 @@ public sealed class UserService(
         {
             throw UserExceptions.UsernameConflict();
         }
-        // CURRENTLY DIRECTLY ACCESSED ORGANIZATION WILL BE FIXED LATER
-        var organizationId = await dbContext
-            .Organizations.Select(organization => organization.Id)
-            .FirstOrDefaultAsync(cancellationToken);
-        if (organizationId == Guid.Empty)
-        {
-            throw new BusinessNotFoundException(
-                "organization.not_found",
-                "The organization was not found."
-            );
-        }
-
         var user = new User(
             Guid.NewGuid(),
-            organizationId,
+            currentUser.OrganizationId,
             request.FirstName,
             request.LastName,
             username,

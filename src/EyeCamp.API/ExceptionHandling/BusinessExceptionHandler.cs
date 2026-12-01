@@ -24,6 +24,7 @@ public sealed class BusinessExceptionHandler(ILogger<BusinessExceptionHandler> l
             BusinessNotFoundException => StatusCodes.Status404NotFound,
             BusinessConflictException => StatusCodes.Status409Conflict,
             BusinessForbiddenException => StatusCodes.Status403Forbidden,
+            BusinessUnauthorizedException => StatusCodes.Status401Unauthorized,
             _ => StatusCodes.Status400BadRequest,
         };
 

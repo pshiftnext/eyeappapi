@@ -1,4 +1,5 @@
 using EyeCamp.Application.Modules.Users.DTOs;
+using EyeCamp.Application.Modules.Users.Exceptions;
 using EyeCamp.Domain.Modules.Users;
 
 namespace EyeCamp.Application.Modules.Users.Roles;
@@ -6,7 +7,8 @@ namespace EyeCamp.Application.Modules.Users.Roles;
 internal static class RoleMapping
 {
     public static RoleName[] ParseAll(IEnumerable<string> codes) =>
-        codes.Select(code =>
+        codes
+            .Select(code =>
                 RoleCodes.TryParse(code, out var role)
                     ? role
                     : throw UserExceptions.InvalidRole(code)
