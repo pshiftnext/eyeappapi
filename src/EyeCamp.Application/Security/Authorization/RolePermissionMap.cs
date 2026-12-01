@@ -1,3 +1,4 @@
+using EyeCamp.Application.Modules.Teams;
 using EyeCamp.Application.Modules.Users;
 using EyeCamp.Domain.Modules.Users;
 
@@ -20,8 +21,12 @@ public static class RolePermissionMap
                 UserPermissions.Edit,
                 UserPermissions.Deactivate,
                 UserPermissions.ChangeRole,
+                TeamPermissions.View,
+                TeamPermissions.Create,
+                TeamPermissions.Edit,
+                TeamPermissions.Deactivate,
             ],
-            [RoleName.CampCoordinator] = [],
+            [RoleName.CampCoordinator] = [TeamPermissions.View],
             [RoleName.ClinicalSupervisor] = [],
             [RoleName.ReportingUser] = [],
             [RoleName.Auditor] = [],

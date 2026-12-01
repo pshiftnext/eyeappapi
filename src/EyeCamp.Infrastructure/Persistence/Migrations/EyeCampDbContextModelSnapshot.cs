@@ -38,6 +38,40 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
                     b.ToTable("Organizations");
                 });
 
+            modelBuilder.Entity("EyeCamp.Domain.Modules.Teams.Team", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("OrganizationId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Teams_Name");
+
+                    b.HasIndex("OrganizationId");
+
+                    b.ToTable("Teams", (string)null);
+                });
+
             modelBuilder.Entity("EyeCamp.Domain.Modules.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -111,6 +145,15 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
                     b.HasKey("UserId", "Role");
 
                     b.ToTable("UserRole");
+                });
+
+            modelBuilder.Entity("EyeCamp.Domain.Modules.Teams.Team", b =>
+                {
+                    b.HasOne("EyeCamp.Domain.Modules.Organizations.Organization", null)
+                        .WithMany()
+                        .HasForeignKey("OrganizationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("EyeCamp.Domain.Modules.Users.User", b =>

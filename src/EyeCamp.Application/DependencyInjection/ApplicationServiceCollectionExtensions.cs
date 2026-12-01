@@ -1,4 +1,5 @@
 using EyeCamp.Application.Modules.Organizations.Services;
+using EyeCamp.Application.Modules.Teams.DependencyInjection;
 using EyeCamp.Application.Modules.Users.Authentication;
 using EyeCamp.Application.Modules.Users.Services;
 using FluentValidation;
@@ -14,6 +15,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddScoped<OrganizationService>();
         services.AddScoped<UserService>();
         services.AddScoped<LoginService>();
+        services.AddTeams();
 
         return services;
     }

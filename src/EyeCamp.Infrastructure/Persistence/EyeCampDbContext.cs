@@ -3,6 +3,7 @@ using EyeCamp.Application.Exceptions;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Domain.Common;
 using EyeCamp.Domain.Modules.Organizations;
+using EyeCamp.Domain.Modules.Teams;
 using EyeCamp.Domain.Modules.Users;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +17,8 @@ public sealed class EyeCampDbContext(DbContextOptions<EyeCampDbContext> options)
     public DbSet<Organization> Organizations => Set<Organization>();
 
     public DbSet<User> Users => Set<User>();
+
+    public DbSet<Team> Teams => Set<Team>();
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {

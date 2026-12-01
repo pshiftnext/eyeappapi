@@ -4,7 +4,7 @@ using FluentValidation;
 
 namespace EyeCamp.Application.Modules.Users.Validators;
 
-public sealed class CreateUserRequestValidator : AbstractValidator<CreateUserRequest>
+internal sealed class CreateUserRequestValidator : AbstractValidator<CreateUserRequest>
 {
     public CreateUserRequestValidator()
     {
@@ -23,7 +23,7 @@ public sealed class CreateUserRequestValidator : AbstractValidator<CreateUserReq
     }
 }
 
-public sealed class UpdateUserRolesRequestValidator : AbstractValidator<UpdateUserRolesRequest>
+internal sealed class UpdateUserRolesRequestValidator : AbstractValidator<UpdateUserRolesRequest>
 {
     public UpdateUserRolesRequestValidator()
     {
@@ -43,7 +43,7 @@ internal static class UserRoleValidation
         roles.Distinct(StringComparer.Ordinal).Count() == roles.Count;
 }
 
-public sealed class UpdateUserRequestValidator : AbstractValidator<UpdateUserRequest>
+internal sealed class UpdateUserRequestValidator : AbstractValidator<UpdateUserRequest>
 {
     public UpdateUserRequestValidator()
     {

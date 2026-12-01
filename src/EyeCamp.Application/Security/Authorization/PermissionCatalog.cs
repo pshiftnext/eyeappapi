@@ -1,3 +1,4 @@
+using EyeCamp.Application.Modules.Teams;
 using EyeCamp.Application.Modules.Users;
 
 namespace EyeCamp.Application.Security.Authorization;
@@ -12,5 +13,9 @@ public static class PermissionCatalog
         UserPermissions.Edit,
         UserPermissions.Deactivate,
         UserPermissions.ChangeRole,
+        TeamPermissions.View,
+        TeamPermissions.Create,
+        TeamPermissions.Edit,
+        TeamPermissions.Deactivate,
     ];
 }
