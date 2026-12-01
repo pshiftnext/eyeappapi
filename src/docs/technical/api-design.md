@@ -76,6 +76,8 @@ Routing guidelines:
 - Avoid verbs in resource names when standard HTTP methods are sufficient.
 - Use explicit action endpoints for business operations that do not map naturally to CRUD.
 
+Code follows `/api/v1/{resource}` for Organizations, Users, and Teams. Login is currently `POST /api/auth/login`, outside that versioned resource route. Keep this distinction explicit when documenting or adding clients; changing the login route requires a deliberate API contract change.
+
 ## 5. HTTP Methods
 
 | Method | Purpose                                         |

@@ -42,11 +42,15 @@ The application must ensure:
 
 | Area                 | Decision                                                              |
 | -------------------- | --------------------------------------------------------------------- |
-| Roles                | 12 predefined roles (5 mobile, 7 central); one role per user          |
+| Roles                | 12 predefined roles (5 mobile, 7 central);                            |
 | Authorization model  | Predefined roles; backend policy-based authorization; least privilege |
 | Team membership      | One team per user; camp derived via User → Team → Camp                |
 | Account deactivation | Permanent; no reactivation                                            |
 | Rate limiting        | Enabled, with configurable limits                                     |
+
+### 3.1 Implementation Status
+
+The code issues and validates HS256 JWT bearer tokens, uses username/password login, hashes passwords with PBKDF2, and maps permission requirements to a predefined role permission map. `User` records can hold multiple roles.
 
 ## 4. Authentication Architecture
 
@@ -98,14 +102,12 @@ Sensitive patient or clinical information must not be stored in JWT claims.
 
 ### 4.4 Account Status Enforcement
 
-Deactivation must disable access immediately, but access tokens remain valid for up to 12 hours and are not revoked.
-
-Therefore, the backend must verify on every authenticated request that:
+The backend must verify on every authenticated request that:
 
 - The user account exists and is active.
-- The user's current role matches the authorized operation.
+- The user's current role matches the authorized operation. Role changes affect after next token issued.
 
-A valid token for a deactivated user must be rejected. Role changes take effect on the next request, not when the token expires.
+A valid token for a deactivated user must be rejected.
 
 ## 5. Authorization Architecture
 
@@ -119,7 +121,6 @@ Principles:
 
 - Do not rely on frontend route guards.
 - Do not rely on hidden or disabled UI controls.
-- Do not trust client-supplied role or permission values.
 - Check permissions at the application use-case boundary.
 - Validate access to individual resources.
 - Protect administrative operations separately.
@@ -335,7 +336,6 @@ Database network exposure, connection encryption, connection-string handling, mi
 | Signing-key compromise                    | Secure secret storage                  |
 | Brute-force authentication attempts       | Configurable rate limiting             |
 | Use of token after user deactivation      | Per-request account status check       |
-| Use of stale role after role change       | Per-request role verification          |
 | Cross-application access (Mobile/Central) | Role-based application access policies |
 
 ---

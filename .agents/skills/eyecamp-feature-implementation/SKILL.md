@@ -35,6 +35,8 @@ Follow the documented **service-based Clean Architecture modular monolith**. Do 
 - Preserve project references: Application may reference Domain and EF Core, but not API or Infrastructure; Infrastructure may reference Application and Domain; API is the composition root. Application owns `IEyeCampDbContext`; Infrastructure implements and registers it with the concrete `EyeCampDbContext`.
 - Organize business code by approved business module and feature. Example folder names in architecture docs are illustrative; derive actual modules from the feature specs.
 - Organize non-business shared code in each layer's `Common` folder (see next section).
+- The current solution uses `Modules/<Module>/...` in Domain and Application, and `Modules/<Module>/Controllers` in API. Application feature folders currently use `DTOs`, `Validators`, `Services`, `Exceptions`, and `DependencyInjection`; match these names unless a feature has a clear reason to extend the structure.
+- Related request/response record types may be grouped in a feature-local `*Contracts.cs` file, as in the current modules. Do not group unrelated types or place consumer-specific exception/options types beside their consumers.
 
 ## Application services
 
@@ -50,6 +52,7 @@ Rules for every service:
 - Public methods are at most 25 lines. Extract well-named private methods. A mapping used by more than one method lives in one place (a private method or a mapper in the module).
 - Inject the concrete service into controllers. Do not create an interface for a service unless it sits at a real boundary: an external system, an implementation in Infrastructure, or a contract exposed to another module. Never create an interface that mirrors every public method.
 - Register services as scoped, following the existing registration pattern for the module.
+- Current CRUD-style services are concrete sealed classes registered directly by module DI extensions. Continue that pattern; service interfaces are reserved for genuine boundaries.
 - Do not inject another module's service or query another module's tables. Reference other modules by ID. If a module needs data from another, add a small interface owned by the providing module and depend on that. Existing violations are not a pattern to copy: report them in the final summary and leave them unless the task is to fix them.
 - Existing code is not a style reference. If it conflicts with this skill, follow the skill and report the conflict.
 
@@ -109,6 +112,7 @@ SOLID is a design check, not a reason to add layers, wrappers, or indirection wi
 - Use asynchronous EF Core operations and pass cancellation tokens.
 - Use no-tracking queries for read-only entity queries; project read results to DTOs where practical.
 - Inject `IEyeCampDbContext` and use its `DbSet` properties for EF Core LINQ queries. Persist through `IEyeCampDbContext.SaveChangesAsync`. Infrastructure supplies the concrete context. Rely on its normal transaction for a single save; add an explicit short transaction only when multiple database operations must succeed or fail together. Never hold a database transaction across network calls.
+- Current persistence contract exposes only the module `DbSet`s needed by implemented features and `SaveChangesAsync`; add a set when a feature needs it, while preserving module ownership rules. Infrastructure currently uses SQL Server and owns model customization, entity configurations, and migrations.
 - Global query filters provide default team scope, not authorization. Derive camp/team scope from trusted server-side identity; fail closed when it is absent or invalid.
 - Do not access another module's internal service or persistence implementation. Communicate across modules through an explicitly exposed interface and define transaction ownership. This rule applies to business services and persistence; generic helpers belong in `Common` and are shared freely.
 
@@ -137,9 +141,9 @@ Review every new or changed class and method against this checklist:
 - Is any file or class named `Helper`, `Util`, `Manager`, or `Misc` inside a business module?
 - Is anything duplicated across modules or features?
 - Is any method too long, too deeply nested, over-parameterized, or poorly named?
-- Does any file contain more than one top-level type?
+- Are multiple top-level types limited to related request/response records in a feature-local `*Contracts.cs` file?
 - Is any exception, options class or DTO declared beside its consumer?
-- Does Program.cs contain more than one-line calls for any concern?
+- Are feature and layer registrations kept in their owning DI extensions, with host-level configuration kept in the API composition root?
 - Are there magic numbers or strings, commented-out code, or swallowed exceptions?
 - Do the project references and dependency directions still follow the architecture rules?
 - Was CSharpier run on the changed C# files?

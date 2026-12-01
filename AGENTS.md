@@ -1,11 +1,13 @@
 # EyeCamp backend: agent rules
 
 - For any feature or backend change, use the `eyecamp-feature-implementation` skill and follow it.
-- Architecture: service-based Clean Architecture modular monolith (.NET 10, EF Core). No MediatR, no generic repository.
+- Architecture: service-based Clean Architecture modular monolith (.NET 10, EF Core). No MediatR, no generic repository. Current implementation decisions and module status are recorded in `src/docs/technical/technical-architecture-and-design.md`.
 - Project references: Domain <- Application <- Infrastructure; API is the composition root.
 - Do not access another module's persistence or services directly. Reference other modules by ID only.
 - Non-business helpers go in the layer's `Common` folder. Search it before writing any helper.
-- Methods over ~25 lines, nesting over 2 levels, or more than 3 parameters need a reason or must be split.
+- Keep methods focused (usually about 25 lines or fewer), nesting at two levels or less, and parameters at three or fewer. Explain justified exceptions; do not fragment code just to meet a number.
+- Follow established code conventions where they reflect an explicit current decision; report existing drift rather than treating every current implementation detail as an intentional standard.
+- Related request/response records may be grouped in a feature-local `*Contracts.cs` file. Keep unrelated types separate; exceptions/options and interfaces stay in their own files.
 - After editing C#, run CSharpier on the changed files, then `dotnet build`.
 - Never create migrations and never run or write tests unless the task explicitly asks.
 - Before finishing, review your own diff against the skill's self-review checklist and fix what fails.
@@ -19,6 +21,6 @@
 
 ## Dependency injection
 
-- `Program.cs` only calls extension methods. It never contains inline service or options configuration beyond a single call per concern.
+- `Program.cs` is the composition root: call layer registration extensions and configure ASP.NET host concerns there. Keep feature/service registrations in focused extensions owned by the appropriate layer; avoid artificial extensions used only to shorten `Program.cs`.
 - Each concern gets its own small extension method in its own file, named `Add<Concern>` (for example `AddJwtAuthentication`, `AddTokenService`), under a `DependencyInjection` folder in the layer that owns it.
 - Each layer exposes one `Add<Layer>` method that calls its per-concern methods.
