@@ -10,6 +10,7 @@ public static class UsersServiceCollectionExtensions
     {
         services.AddScoped<UserService>();
         services.AddScoped<LoginService>();
+        services.AddScoped<IUserLookup, UserLookup>();
         return services;
     }
 }

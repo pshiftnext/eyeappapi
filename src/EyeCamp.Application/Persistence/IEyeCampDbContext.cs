@@ -13,5 +13,7 @@ public interface IEyeCampDbContext
 
     DbSet<Team> Teams { get; }
 
+    DbSet<TeamMembership> TeamMemberships { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

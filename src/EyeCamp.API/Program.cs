@@ -117,6 +117,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseTeamScope();
 
 app.MapHealthChecks("/health").AllowAnonymous();
 app.MapControllers();

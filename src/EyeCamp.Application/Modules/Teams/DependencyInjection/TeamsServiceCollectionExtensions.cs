@@ -1,3 +1,4 @@
+using EyeCamp.Application.Modules.Teams.Scope;
 using EyeCamp.Application.Modules.Teams.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -7,7 +8,13 @@ public static class TeamsServiceCollectionExtensions
 {
     public static IServiceCollection AddTeams(this IServiceCollection services)
     {
+        services.AddScoped<TeamScope>();
+        services.AddScoped<ITeamScope>(serviceProvider =>
+            serviceProvider.GetRequiredService<TeamScope>()
+        );
+        services.AddScoped<TeamScopeLoader>();
         services.AddScoped<TeamService>();
+        services.AddScoped<TeamMembershipService>();
         return services;
     }
 }

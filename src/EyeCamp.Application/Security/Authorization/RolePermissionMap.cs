@@ -13,7 +13,7 @@ public static class RolePermissionMap
             [RoleName.VisionTechnician] = [],
             [RoleName.Doctor] = [],
             [RoleName.PrescriptionSpecialist] = [],
-            [RoleName.TeamAdministrator] = [],
+            [RoleName.TeamAdministrator] = [TeamPermissions.ManageMembers],
             [RoleName.OrganizationAdministrator] =
             [
                 UserPermissions.View,
@@ -25,8 +25,16 @@ public static class RolePermissionMap
                 TeamPermissions.Create,
                 TeamPermissions.Edit,
                 TeamPermissions.Deactivate,
+                TeamPermissions.ViewMembers,
+                TeamPermissions.ManageMembers,
+                TeamPermissions.AccessAllTeams,
             ],
-            [RoleName.CampCoordinator] = [TeamPermissions.View],
+            [RoleName.CampCoordinator] =
+            [
+                TeamPermissions.View,
+                TeamPermissions.ViewMembers,
+                TeamPermissions.AccessAllTeams,
+            ],
             [RoleName.ClinicalSupervisor] = [],
             [RoleName.ReportingUser] = [],
             [RoleName.Auditor] = [],

@@ -17,5 +17,8 @@ public static class PermissionCatalog
         TeamPermissions.Create,
         TeamPermissions.Edit,
         TeamPermissions.Deactivate,
+        TeamPermissions.ViewMembers,
+        TeamPermissions.ManageMembers,
+        TeamPermissions.AccessAllTeams,
     ];
 }

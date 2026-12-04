@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using EyeCamp.Application.Exceptions;
+using EyeCamp.Application.Modules.Teams.Scope;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Domain.Common;
 using EyeCamp.Domain.Modules.Organizations;
@@ -10,15 +11,28 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EyeCamp.Infrastructure.Persistence;
 
-public sealed class EyeCampDbContext(DbContextOptions<EyeCampDbContext> options)
-    : DbContext(options),
-        IEyeCampDbContext
+public sealed class EyeCampDbContext(
+    DbContextOptions<EyeCampDbContext> options,
+    ITeamScope teamScope
+) : DbContext(options), IEyeCampDbContext
 {
+    private bool CanAccessAllTeams => teamScope.CanAccessAllTeams;
+
+    private IReadOnlyCollection<Guid> CurrentTeamIds => teamScope.TeamIds;
+
     public DbSet<Organization> Organizations => Set<Organization>();
 
     public DbSet<User> Users => Set<User>();
 
     public DbSet<Team> Teams => Set<Team>();
+
+    public DbSet<TeamMembership> TeamMemberships => Set<TeamMembership>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        ApplyTeamScopeFilters(modelBuilder);
+    }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
@@ -74,5 +88,19 @@ public sealed class EyeCampDbContext(DbContextOptions<EyeCampDbContext> options)
                 entry.Entity.UpdatedAt = updatedAt;
             }
         }
+    }
+
+    private void ApplyTeamScopeFilters(ModelBuilder modelBuilder)
+    {
+        modelBuilder
+            .Entity<Team>()
+            .HasQueryFilter("TeamScope", team =>
+                CanAccessAllTeams || CurrentTeamIds.Contains(team.Id)
+            );
+        modelBuilder
+            .Entity<TeamMembership>()
+            .HasQueryFilter("TeamScope", membership =>
+                CanAccessAllTeams || CurrentTeamIds.Contains(membership.TeamId)
+            );
     }
 }

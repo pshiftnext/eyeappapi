@@ -8,14 +8,9 @@ This document captures the camp-related requirements stated in the EyeCamp produ
 
 ## 2. Business Relationships
 
-The product follows this hierarchy:
-
-**Organization → School → Camp → Team → Users**
-
 - A camp is associated with exactly one school.
 - A school can have multiple camps over time.
 - A camp can have multiple teams.
-- Each team is created for a specific camp.
 - Teams cannot be transferred between camps.
 
 See [School Management](school-management.md) and [Team Management](team-management.md) for the confirmed school/camp and team/camp rules.
@@ -25,7 +20,6 @@ See [School Management](school-management.md) and [Team Management](team-managem
 A camp is prepared before the team begins screening. Preparation may include:
 
 - Confirming the school and camp details.
-- Assigning team members.
 - Making the student roster available.
 - Ensuring the team has the information and resources needed to work.
 

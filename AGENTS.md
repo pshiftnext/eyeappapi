@@ -24,3 +24,11 @@
 - `Program.cs` is the composition root: call layer registration extensions and configure ASP.NET host concerns there. Keep feature/service registrations in focused extensions owned by the appropriate layer; avoid artificial extensions used only to shorten `Program.cs`.
 - Each concern gets its own small extension method in its own file, named `Add<Concern>` (for example `AddJwtAuthentication`, `AddTokenService`), under a `DependencyInjection` folder in the layer that owns it.
 - Each layer exposes one `Add<Layer>` method that calls its per-concern methods.
+
+## Team-scoped data
+
+- Team-scoped entities (Team, TeamMembership, later visits) get an explicit global query filter in EyeCampDbContext, driven by ITeamScope. No reflection or convention-based filters.
+- IgnoreQueryFilters() is allowed only in TeamScopeLoader and in uniqueness checks. Any other use needs explicit approval in the task.
+- Load a parent through the filtered set before inserting children for it.
+- Never read team ids from tokens or claims; only ITeamScope provides them.
+- A caller outside a team gets "not found", not 403.

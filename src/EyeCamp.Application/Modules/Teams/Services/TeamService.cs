@@ -95,10 +95,12 @@ public sealed class TeamService(IEyeCampDbContext dbContext, ICurrentUser curren
         CancellationToken cancellationToken
     )
     {
-        var conflict = await dbContext.Teams.AnyAsync(
-            team => team.Name == name && (excludedId == null || team.Id != excludedId),
-            cancellationToken
-        );
+        var conflict = await dbContext
+            .Teams.IgnoreQueryFilters()
+            .AnyAsync(
+                team => team.Name == name && (excludedId == null || team.Id != excludedId),
+                cancellationToken
+            );
         if (conflict)
             throw TeamExceptions.NameConflict();
     }
