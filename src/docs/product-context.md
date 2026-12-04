@@ -26,7 +26,7 @@ The product should help an organization:
 
 ## 3. Operating Model
 
-An organization may operate multiple mobile screening teams. A team is assigned to a school and a camp or camp session. Different teams may work at different schools at the same time.
+An organization may operate multiple mobile screening teams. A team is assigned to a camp or camp session. Different teams may work at different schools at the same time.
 
 A camp is prepared before screening begins. Preparation may include confirming school and camp details, assigning team members, making the student roster available, and ensuring that the team has the information and resources needed.
 

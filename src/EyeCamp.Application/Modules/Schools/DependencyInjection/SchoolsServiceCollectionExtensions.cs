@@ -8,6 +8,7 @@ public static class SchoolsServiceCollectionExtensions
     public static IServiceCollection AddSchools(this IServiceCollection services)
     {
         services.AddScoped<SchoolService>();
+        services.AddScoped<ISchoolLookup, SchoolLookup>();
         return services;
     }
 }

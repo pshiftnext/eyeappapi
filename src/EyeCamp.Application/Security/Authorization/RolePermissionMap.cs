@@ -1,3 +1,4 @@
+using EyeCamp.Application.Modules.Camps;
 using EyeCamp.Application.Modules.Schools;
 using EyeCamp.Application.Modules.Teams;
 using EyeCamp.Application.Modules.Users;
@@ -33,6 +34,11 @@ public static class RolePermissionMap
                 SchoolPermissions.Create,
                 SchoolPermissions.Edit,
                 SchoolPermissions.Archive,
+                CampPermissions.View,
+                CampPermissions.Create,
+                CampPermissions.Edit,
+                CampPermissions.Start,
+                CampPermissions.Cancel,
             ],
             [RoleName.CampCoordinator] =
             [
@@ -40,6 +46,11 @@ public static class RolePermissionMap
                 TeamPermissions.ViewMembers,
                 TeamPermissions.AccessAllTeams,
                 SchoolPermissions.View,
+                CampPermissions.View,
+                CampPermissions.Create,
+                CampPermissions.Edit,
+                CampPermissions.Start,
+                CampPermissions.Cancel,
             ],
             [RoleName.ClinicalSupervisor] = [],
             [RoleName.ReportingUser] = [],
