@@ -1,3 +1,4 @@
+using EyeCamp.Application.Modules.Schools;
 using EyeCamp.Application.Modules.Teams;
 using EyeCamp.Application.Modules.Users;
 
@@ -20,5 +21,9 @@ public static class PermissionCatalog
         TeamPermissions.ViewMembers,
         TeamPermissions.ManageMembers,
         TeamPermissions.AccessAllTeams,
+        SchoolPermissions.View,
+        SchoolPermissions.Create,
+        SchoolPermissions.Edit,
+        SchoolPermissions.Archive,
     ];
 }

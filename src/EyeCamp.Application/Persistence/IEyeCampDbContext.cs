@@ -1,4 +1,5 @@
 using EyeCamp.Domain.Modules.Organizations;
+using EyeCamp.Domain.Modules.Schools;
 using EyeCamp.Domain.Modules.Teams;
 using EyeCamp.Domain.Modules.Users;
 using Microsoft.EntityFrameworkCore;
@@ -14,6 +15,8 @@ public interface IEyeCampDbContext
     DbSet<Team> Teams { get; }
 
     DbSet<TeamMembership> TeamMemberships { get; }
+
+    DbSet<School> Schools { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
