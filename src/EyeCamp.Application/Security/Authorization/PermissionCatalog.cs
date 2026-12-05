@@ -31,6 +31,7 @@ public static class PermissionCatalog
         StudentPermissions.Create,
         StudentPermissions.Edit,
         StudentPermissions.Archive,
+        StudentPermissions.Import,
         CampPermissions.View,
         CampPermissions.Create,
         CampPermissions.Edit,

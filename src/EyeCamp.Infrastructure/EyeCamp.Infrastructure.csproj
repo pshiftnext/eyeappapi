@@ -5,6 +5,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="ClosedXML" Version="0.105.1" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\EyeCamp.Application\EyeCamp.Application.csproj" />
     <ProjectReference Include="..\EyeCamp.Domain\EyeCamp.Domain.csproj" />
   </ItemGroup>

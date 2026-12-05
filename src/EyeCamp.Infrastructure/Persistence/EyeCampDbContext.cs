@@ -39,6 +39,10 @@ public sealed class EyeCampDbContext(
 
     public DbSet<Student> Students => Set<Student>();
 
+    public DbSet<StudentImport> StudentImports => Set<StudentImport>();
+
+    public DbSet<StudentImportRow> StudentImportRows => Set<StudentImportRow>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

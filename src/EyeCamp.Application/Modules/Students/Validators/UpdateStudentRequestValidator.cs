@@ -12,5 +12,6 @@ internal sealed class UpdateStudentRequestValidator : AbstractValidator<UpdateSt
         RuleFor(request => request.Class).NotEmpty().MaximumLength(Student.ClassMaxLength);
         RuleFor(request => request.Section).MaximumLength(Student.SectionMaxLength);
         RuleFor(request => request.RollNumber).MaximumLength(Student.RollNumberMaxLength);
+        RuleFor(request => request.SchoolStudentId).MaximumLength(Student.SchoolStudentIdMaxLength);
     }
 }

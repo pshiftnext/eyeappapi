@@ -13,6 +13,8 @@
 - Before finishing, review your own diff against the skill's self-review checklist and fix what fails.
 - If existing code violates these rules, do not copy it. Follow the rules and report the violation.
 - Stateless helpers (checkers, policies) are internal static classes whose methods take their dependencies as parameters. Types used in a public member signature must be public; keep helpers out of signatures.
+- External libraries such as ClosedXML are referenced only from Infrastructure, behind an Application interface; Application never references them.
+- Messages and logs never contain personal data from user files.
 
 ## Placement rules
 

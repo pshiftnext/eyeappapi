@@ -1,3 +1,4 @@
+using EyeCamp.Application.Modules.Students.Import.Services;
 using EyeCamp.Application.Modules.Students.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -8,6 +9,7 @@ public static class StudentsServiceCollectionExtensions
     public static IServiceCollection AddStudents(this IServiceCollection services)
     {
         services.AddScoped<StudentService>();
+        services.AddScoped<StudentImportService>();
         return services;
     }
 }

@@ -5,14 +5,16 @@ public sealed record CreateStudentRequest(
     string FullName,
     string Class,
     string? Section,
-    string? RollNumber
+    string? RollNumber,
+    string? SchoolStudentId = null
 );
 
 public sealed record UpdateStudentRequest(
     string FullName,
     string Class,
     string? Section,
-    string? RollNumber
+    string? RollNumber,
+    string? SchoolStudentId = null
 );
 
 public sealed record StudentResponse(
@@ -25,6 +27,7 @@ public sealed record StudentResponse(
     string Class,
     string? Section,
     string? RollNumber,
+    string? SchoolStudentId,
     string NormalizedName,
     string DuplicateKey,
     bool IsActive,
@@ -39,6 +42,7 @@ public sealed record StudentSummaryResponse(
     string Class,
     string? Section,
     string? RollNumber,
+    string? SchoolStudentId,
     bool IsActive
 );
 

@@ -10,6 +10,9 @@ internal static class StudentExceptions
     public static BusinessConflictException Duplicate() =>
         new("student.duplicate", "A student with these details already exists at this school.");
 
+    public static BusinessConflictException SchoolStudentIdConflict() =>
+        new("student.school_student_id_conflict", "A student with this school ID already exists.");
+
     public static BusinessConflictException Archived() =>
         new("student.archived", "Archived students cannot be changed.");
 

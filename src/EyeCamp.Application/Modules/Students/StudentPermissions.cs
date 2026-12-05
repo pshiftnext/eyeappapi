@@ -6,4 +6,5 @@ public static class StudentPermissions
     public const string Create = "students.create";
     public const string Edit = "students.edit";
     public const string Archive = "students.archive";
+    public const string Import = "students.import";
 }

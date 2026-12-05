@@ -89,7 +89,7 @@ builder
                 {
                     Status = StatusCodes.Status401Unauthorized,
                     Title = "Authentication is required.",
-                    Detail = "A valid bearer access token is required.",
+                    Detail = "You must be authenticated to access this resource.",
                     Instance = context.Request.Path,
                 };
                 problem.Extensions["code"] = "auth.unauthorized";

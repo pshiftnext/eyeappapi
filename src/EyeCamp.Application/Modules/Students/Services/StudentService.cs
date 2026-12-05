@@ -77,6 +77,7 @@ public sealed class StudentService(
                 student.Class,
                 student.Section,
                 student.RollNumber,
+                student.SchoolStudentId,
                 student.IsActive
             ))
             .ToArrayAsync(cancellationToken);
@@ -133,6 +134,7 @@ public sealed class StudentService(
             request.Class,
             request.Section,
             request.RollNumber,
+            StudentKeys.NormalizeId(request.SchoolStudentId),
             StudentKeys.Normalize(request.FullName),
             StudentKeys.BuildDuplicateKey(
                 request.FullName,
@@ -149,6 +151,7 @@ public sealed class StudentService(
             request.Class,
             request.Section,
             request.RollNumber,
+            StudentKeys.NormalizeId(request.SchoolStudentId),
             StudentKeys.Normalize(request.FullName),
             StudentKeys.BuildDuplicateKey(
                 request.FullName,
@@ -215,6 +218,11 @@ public sealed class StudentService(
         {
             throw StudentExceptions.Duplicate();
         }
+        catch (UniqueConstraintViolationException exception)
+            when (exception.ConstraintName == StudentConstraintNames.SchoolStudentIdUniqueIndex)
+        {
+            throw StudentExceptions.SchoolStudentIdConflict();
+        }
     }
 
     private static StudentSummaryResponse ToSummary(Student student) =>
@@ -224,6 +232,7 @@ public sealed class StudentService(
             student.Class,
             student.Section,
             student.RollNumber,
+            student.SchoolStudentId,
             student.IsActive
         );
 
@@ -238,6 +247,7 @@ public sealed class StudentService(
             student.Class,
             student.Section,
             student.RollNumber,
+            student.SchoolStudentId,
             student.NormalizedName,
             student.DuplicateKey,
             student.IsActive,

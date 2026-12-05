@@ -26,5 +26,9 @@ public interface IEyeCampDbContext
 
     DbSet<Student> Students { get; }
 
+    DbSet<StudentImport> StudentImports { get; }
+
+    DbSet<StudentImportRow> StudentImportRows { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

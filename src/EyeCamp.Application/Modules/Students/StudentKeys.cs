@@ -11,6 +11,9 @@ internal static partial class StudentKeys
             .Normalize(NormalizationForm.FormC)
             .ToUpperInvariant();
 
+    public static string? NormalizeId(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? null : value.Trim().ToUpperInvariant();
+
     public static string BuildDuplicateKey(
         string name,
         string @class,

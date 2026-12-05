@@ -1,8 +1,10 @@
+using EyeCamp.Application.Modules.Students.Import;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Application.Security;
 using EyeCamp.Application.Security.Token;
 using EyeCamp.Infrastructure.Persistence;
 using EyeCamp.Infrastructure.Security;
+using EyeCamp.Infrastructure.Students;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
@@ -21,6 +23,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.ConfigureDatabase(configuration);
         services.ConfigureJwtTokenService(configuration);
         services.AddSingleton<IPasswordHashService, Pbkdf2PasswordHashService>();
+        services.AddScoped<IRosterWorkbook, ClosedXmlRosterWorkbook>();
 
         return services;
     }
