@@ -1,5 +1,5 @@
 using EyeCamp.Application.Modules.Camps.Contracts;
-using EyeCamp.Domain.Camps;
+using EyeCamp.Domain.Modules.Camps;
 using FluentValidation;
 
 namespace EyeCamp.Application.Modules.Camps.Validators;

@@ -4,7 +4,7 @@ using EyeCamp.Application.Modules.Schools;
 using EyeCamp.Application.Modules.Students.Contracts;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Application.Security;
-using EyeCamp.Domain.Students;
+using EyeCamp.Domain.Modules.Students;
 using Microsoft.EntityFrameworkCore;
 
 namespace EyeCamp.Application.Modules.Students.Services;

@@ -1,5 +1,5 @@
 using EyeCamp.Application.Modules.Camps;
-using EyeCamp.Domain.Camps;
+using EyeCamp.Domain.Modules.Camps;
 using EyeCamp.Domain.Modules.Organizations;
 using EyeCamp.Domain.Modules.Schools;
 using Microsoft.EntityFrameworkCore;

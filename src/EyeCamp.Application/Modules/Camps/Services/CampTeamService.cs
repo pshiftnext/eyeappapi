@@ -5,7 +5,7 @@ using EyeCamp.Application.Modules.Camps.Services;
 using EyeCamp.Application.Modules.Teams.Lookup;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Application.Security;
-using EyeCamp.Domain.Camps;
+using EyeCamp.Domain.Modules.Camps;
 using Microsoft.EntityFrameworkCore;
 
 namespace EyeCamp.Application.Modules.Camps;

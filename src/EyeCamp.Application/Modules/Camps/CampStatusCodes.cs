@@ -1,4 +1,4 @@
-using EyeCamp.Domain.Camps;
+using EyeCamp.Domain.Modules.Camps;
 
 namespace EyeCamp.Application.Modules.Camps;
 

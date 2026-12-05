@@ -2,13 +2,13 @@ using System.Text.RegularExpressions;
 using EyeCamp.Application.Exceptions;
 using EyeCamp.Application.Modules.Teams.Scope;
 using EyeCamp.Application.Persistence;
-using EyeCamp.Domain.Camps;
 using EyeCamp.Domain.Common;
+using EyeCamp.Domain.Modules.Camps;
 using EyeCamp.Domain.Modules.Organizations;
 using EyeCamp.Domain.Modules.Schools;
+using EyeCamp.Domain.Modules.Students;
 using EyeCamp.Domain.Modules.Teams;
 using EyeCamp.Domain.Modules.Users;
-using EyeCamp.Domain.Students;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 

@@ -1,9 +1,9 @@
-using EyeCamp.Domain.Camps;
+using EyeCamp.Domain.Modules.Camps;
 using EyeCamp.Domain.Modules.Organizations;
 using EyeCamp.Domain.Modules.Schools;
+using EyeCamp.Domain.Modules.Students;
 using EyeCamp.Domain.Modules.Teams;
 using EyeCamp.Domain.Modules.Users;
-using EyeCamp.Domain.Students;
 using Microsoft.EntityFrameworkCore;
 
 namespace EyeCamp.Application.Persistence;

@@ -1,6 +1,6 @@
 using EyeCamp.Domain.Common;
 
-namespace EyeCamp.Domain.Students;
+namespace EyeCamp.Domain.Modules.Students;
 
 public sealed class Student : IHasUpdatedAt
 {
@@ -8,6 +8,7 @@ public sealed class Student : IHasUpdatedAt
     public const int ClassMaxLength = 50;
     public const int SectionMaxLength = 50;
     public const int RollNumberMaxLength = 50;
+    public const int SchoolStudentIdMaxLength = 50;
     public const int DuplicateKeyMaxLength = 500;
 
     private Student() { }
@@ -20,6 +21,7 @@ public sealed class Student : IHasUpdatedAt
         string @class,
         string? section,
         string? rollNumber,
+        string? schoolStudentId,
         string normalizedName,
         string duplicateKey,
         DateTime createdAt
@@ -31,7 +33,15 @@ public sealed class Student : IHasUpdatedAt
         IsActive = true;
         Version = 1;
         CreatedAt = createdAt;
-        Update(fullName, @class, section, rollNumber, normalizedName, duplicateKey);
+        Update(
+            fullName,
+            @class,
+            section,
+            rollNumber,
+            schoolStudentId,
+            normalizedName,
+            duplicateKey
+        );
         Version = 1;
     }
 
@@ -42,6 +52,7 @@ public sealed class Student : IHasUpdatedAt
     public string Class { get; private set; } = null!;
     public string? Section { get; private set; }
     public string? RollNumber { get; private set; }
+    public string? SchoolStudentId { get; private set; }
     public string NormalizedName { get; private set; } = null!;
     public string DuplicateKey { get; private set; } = null!;
     public bool IsActive { get; private set; }
@@ -60,6 +71,7 @@ public sealed class Student : IHasUpdatedAt
         string @class,
         string? section,
         string? rollNumber,
+        string? schoolStudentId,
         string normalizedName,
         string duplicateKey
     )
@@ -70,6 +82,12 @@ public sealed class Student : IHasUpdatedAt
         Class = Required(@class, nameof(@class), ClassMaxLength);
         Section = Optional(section, nameof(section), SectionMaxLength);
         RollNumber = Optional(rollNumber, nameof(rollNumber), RollNumberMaxLength);
+        SchoolStudentId = Optional(
+            schoolStudentId,
+            nameof(schoolStudentId),
+            SchoolStudentIdMaxLength
+        )
+            ?.ToUpperInvariant();
         NormalizedName = Required(normalizedName, nameof(normalizedName), FullNameMaxLength);
         DuplicateKey = Required(duplicateKey, nameof(duplicateKey), DuplicateKeyMaxLength);
         Version++;

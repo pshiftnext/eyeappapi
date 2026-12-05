@@ -1,4 +1,4 @@
-namespace EyeCamp.Domain.Camps;
+namespace EyeCamp.Domain.Modules.Camps;
 
 public enum CampStatus
 {

@@ -1,5 +1,5 @@
 using EyeCamp.Application.Modules.Students;
-using EyeCamp.Domain.Students;
+using EyeCamp.Domain.Modules.Students;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -24,6 +24,9 @@ internal sealed class StudentConfiguration : IEntityTypeConfiguration<Student>
         builder.Property(student => student.Section).HasMaxLength(Student.SectionMaxLength);
         builder.Property(student => student.RollNumber).HasMaxLength(Student.RollNumberMaxLength);
         builder
+            .Property(student => student.SchoolStudentId)
+            .HasMaxLength(Student.SchoolStudentIdMaxLength);
+        builder
             .Property(student => student.NormalizedName)
             .IsRequired()
             .HasMaxLength(Student.FullNameMaxLength);
@@ -37,6 +40,11 @@ internal sealed class StudentConfiguration : IEntityTypeConfiguration<Student>
             .HasIndex(student => new { student.SchoolId, student.DuplicateKey })
             .IsUnique()
             .HasDatabaseName(StudentConstraintNames.SchoolDuplicateKeyUniqueIndex);
+        builder
+            .HasIndex(student => new { student.SchoolId, student.SchoolStudentId })
+            .IsUnique()
+            .HasFilter("[SchoolStudentId] IS NOT NULL")
+            .HasDatabaseName(StudentConstraintNames.SchoolStudentIdUniqueIndex);
         builder.HasIndex(student => new
         {
             student.SchoolId,
