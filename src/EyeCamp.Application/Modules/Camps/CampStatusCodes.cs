@@ -48,3 +48,8 @@ public static class CampStatusCodes
             ? status
             : throw new InvalidOperationException($"Unknown camp status code '{code}'.");
 }
+
+internal static class CampStatusSets
+{
+    public static readonly CampStatus[] Live = [CampStatus.Scheduled, CampStatus.InProgress];
+}

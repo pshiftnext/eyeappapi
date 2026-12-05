@@ -31,5 +31,6 @@ public static class PermissionCatalog
         CampPermissions.Edit,
         CampPermissions.Start,
         CampPermissions.Cancel,
+        CampPermissions.ManageTeams,
     ];
 }

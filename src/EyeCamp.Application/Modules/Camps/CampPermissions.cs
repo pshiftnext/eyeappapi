@@ -7,4 +7,5 @@ public static class CampPermissions
     public const string Edit = "camps.edit";
     public const string Start = "camps.start";
     public const string Cancel = "camps.cancel";
+    public const string ManageTeams = "camps.manage-teams";
 }

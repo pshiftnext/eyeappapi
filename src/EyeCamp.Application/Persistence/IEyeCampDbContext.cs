@@ -21,5 +21,7 @@ public interface IEyeCampDbContext
 
     DbSet<Camp> Camps { get; }
 
+    DbSet<CampTeam> CampTeams { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

@@ -2,6 +2,7 @@ using EyeCamp.API.Security.Authorization;
 using EyeCamp.Application.Common.Models;
 using EyeCamp.Application.Modules.Camps;
 using EyeCamp.Application.Modules.Camps.Contracts;
+using EyeCamp.Application.Modules.Camps.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EyeCamp.API.Modules.Camps.Controllers;

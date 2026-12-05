@@ -46,4 +46,13 @@ public sealed class TeamMembersController(TeamMembershipService membershipServic
         await membershipService.RemoveMemberAsync(teamId, userId, cancellationToken);
         return NoContent();
     }
+
+    [HttpPost("replace")]
+    [HasPermission(TeamPermissions.ManageMembers)]
+    [ProducesResponseType<TeamMemberResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TeamMemberResponse>> ReplaceMember(
+        Guid teamId,
+        ReplaceTeamMemberRequest request,
+        CancellationToken cancellationToken
+    ) => Ok(await membershipService.ReplaceAsync(teamId, request, cancellationToken));
 }

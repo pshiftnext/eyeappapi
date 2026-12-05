@@ -12,10 +12,10 @@
 - Never create migrations and never run or write tests unless the task explicitly asks.
 - Before finishing, review your own diff against the skill's self-review checklist and fix what fails.
 - If existing code violates these rules, do not copy it. Follow the rules and report the violation.
+- Stateless helpers (checkers, policies) are internal static classes whose methods take their dependencies as parameters. Types used in a public member signature must be public; keep helpers out of signatures.
 
 ## Placement rules
 
-- One type per file. Never declare an exception class, options class, DTO or interface in the same file as the class that uses it.
 - Exception factories: module-internal failures go in an `internal static <Module>Exceptions` class inside that module. Failures thrown across layers or modules go in a public static class in `Application/Security` or `Application/Common`. Exception types stay public; only factory visibility varies.
 - Never put an exception factory in an API or Infrastructure implementation file.
 
@@ -28,7 +28,10 @@
 ## Team-scoped data
 
 - Team-scoped entities (Team, TeamMembership, later visits) get an explicit global query filter in EyeCampDbContext, driven by ITeamScope. No reflection or convention-based filters.
-- IgnoreQueryFilters() is allowed only in TeamScopeLoader and in uniqueness checks. Any other use needs explicit approval in the task.
+- IgnoreQueryFilters() is allowed only in TeamScopeLoader, uniqueness checks, and the ITeamLookup implementation (which returns only ids, names and active flags).
 - Load a parent through the filtered set before inserting children for it.
 - Never read team ids from tokens or claims; only ITeamScope provides them.
 - A caller outside a team gets "not found", not 403.
+- The four required screening roles may be named only in CampStaffingPolicy.
+- Teams defines ITeamChangeGuard; Camps implements it. Teams must never reference Camps.
+- Camp assignment records (CampTeam) are deliberately not team-filtered.

@@ -34,6 +34,8 @@ public sealed class EyeCampDbContext(
 
     public DbSet<Camp> Camps => Set<Camp>();
 
+    public DbSet<CampTeam> CampTeams => Set<CampTeam>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);

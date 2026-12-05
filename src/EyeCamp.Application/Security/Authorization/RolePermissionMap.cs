@@ -39,6 +39,7 @@ public static class RolePermissionMap
                 CampPermissions.Edit,
                 CampPermissions.Start,
                 CampPermissions.Cancel,
+                CampPermissions.ManageTeams,
             ],
             [RoleName.CampCoordinator] =
             [
@@ -51,6 +52,7 @@ public static class RolePermissionMap
                 CampPermissions.Edit,
                 CampPermissions.Start,
                 CampPermissions.Cancel,
+                CampPermissions.ManageTeams,
             ],
             [RoleName.ClinicalSupervisor] = [],
             [RoleName.ReportingUser] = [],

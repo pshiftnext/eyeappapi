@@ -76,6 +76,36 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
                     b.ToTable("Camps", (string)null);
                 });
 
+            modelBuilder.Entity("EyeCamp.Domain.Camps.CampTeam", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("CampId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("UnassignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamId");
+
+                    b.HasIndex("CampId", "TeamId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_CampTeams_Active_CampId_TeamId")
+                        .HasFilter("[UnassignedAt] IS NULL");
+
+                    b.ToTable("CampTeams", (string)null);
+                });
+
             modelBuilder.Entity("EyeCamp.Domain.Modules.Organizations.Organization", b =>
                 {
                     b.Property<Guid>("Id")
@@ -300,6 +330,15 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
                     b.HasOne("EyeCamp.Domain.Modules.Schools.School", null)
                         .WithMany()
                         .HasForeignKey("SchoolId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("EyeCamp.Domain.Camps.CampTeam", b =>
+                {
+                    b.HasOne("EyeCamp.Domain.Camps.Camp", null)
+                        .WithMany()
+                        .HasForeignKey("CampId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

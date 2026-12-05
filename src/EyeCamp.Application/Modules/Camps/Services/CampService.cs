@@ -1,17 +1,22 @@
 using EyeCamp.Application.Common.Models;
 using EyeCamp.Application.Modules.Camps.Contracts;
+using EyeCamp.Application.Modules.Camps.DTOs;
 using EyeCamp.Application.Modules.Schools;
+using EyeCamp.Application.Modules.Teams.Lookup;
+using EyeCamp.Application.Modules.Users;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Application.Security;
 using EyeCamp.Domain.Camps;
 using Microsoft.EntityFrameworkCore;
 
-namespace EyeCamp.Application.Modules.Camps;
+namespace EyeCamp.Application.Modules.Camps.Services;
 
 public sealed class CampService(
     IEyeCampDbContext dbContext,
     ICurrentUser currentUser,
-    ISchoolLookup schoolLookup
+    ISchoolLookup schoolLookup,
+    ITeamLookup teamLookup,
+    IUserLookup userLookup
 )
 {
     public async Task<CampResponse> CreateAsync(
@@ -77,7 +82,10 @@ public sealed class CampService(
     )
     {
         var camp = await FindCampForUpdateAsync(id, cancellationToken);
+        var windowChanged = camp.StartAt != request.StartAt || camp.EndAt != request.EndAt;
         var school = await UpdateCampFieldsAsync(camp, request, cancellationToken);
+        if (windowChanged && CampStatusSets.Live.Contains(camp.Status))
+            await EnsureAssignedTeamsAvailableAsync(camp, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
         school ??= await FindSchoolAsync(camp.SchoolId, cancellationToken);
         return ToResponse(camp, school);
@@ -87,9 +95,42 @@ public sealed class CampService(
     {
         var camp = await FindCampForUpdateAsync(id, cancellationToken);
         EnsureScheduled(camp);
+        await CampStaffing.EnsureReadyToStartAsync(
+            new CampStaffingDependencies(dbContext, teamLookup, userLookup),
+            new CampReadinessRequest(camp.Id),
+            cancellationToken
+        );
         camp.Start(DateTime.UtcNow);
         await dbContext.SaveChangesAsync(cancellationToken);
         return ToResponse(camp, await FindSchoolAsync(camp.SchoolId, cancellationToken));
+    }
+
+    private async Task EnsureAssignedTeamsAvailableAsync(
+        Camp camp,
+        CancellationToken cancellationToken
+    )
+    {
+        var teamIds = await dbContext
+            .CampTeams.AsNoTracking()
+            .Where(item => item.CampId == camp.Id && item.UnassignedAt == null)
+            .Select(item => item.TeamId)
+            .ToArrayAsync(cancellationToken);
+        var members = await teamLookup.GetCurrentMemberIdsAsync(teamIds, cancellationToken);
+        var window = new CampWindow(camp.StartAt, camp.EndAt);
+        foreach (var teamId in teamIds)
+        {
+            await CampAvailability.EnsureTeamAvailableAsync(
+                dbContext,
+                new TeamAvailabilityRequest(teamId, window, camp.Id),
+                cancellationToken
+            );
+            await CampAvailability.EnsureUsersAvailableAsync(
+                dbContext,
+                teamLookup,
+                new UserAvailabilityRequest(members.GetValueOrDefault(teamId, []), window, teamId),
+                cancellationToken
+            );
+        }
     }
 
     public async Task<CampResponse> CancelAsync(Guid id, CancellationToken cancellationToken)

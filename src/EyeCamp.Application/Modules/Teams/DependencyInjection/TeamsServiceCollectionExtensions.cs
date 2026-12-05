@@ -1,3 +1,4 @@
+using EyeCamp.Application.Modules.Teams.Lookup;
 using EyeCamp.Application.Modules.Teams.Scope;
 using EyeCamp.Application.Modules.Teams.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,6 +16,7 @@ public static class TeamsServiceCollectionExtensions
         services.AddScoped<TeamScopeLoader>();
         services.AddScoped<TeamService>();
         services.AddScoped<TeamMembershipService>();
+        services.AddScoped<ITeamLookup, TeamLookup>();
         return services;
     }
 }

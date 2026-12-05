@@ -6,7 +6,8 @@ public sealed class UniqueConstraintViolationException(
     Exception innerException
 ) : Exception($"The unique constraint '{constraintName}' was violated.", innerException)
 {
-    public string ConstraintName { get; } = string.IsNullOrWhiteSpace(constraintName)
-        ? throw new ArgumentException("A constraint name is required.", nameof(constraintName))
-        : constraintName;
+    public string ConstraintName { get; } =
+        string.IsNullOrWhiteSpace(constraintName)
+            ? throw new ArgumentException("A constraint name is required.", nameof(constraintName))
+            : constraintName;
 }

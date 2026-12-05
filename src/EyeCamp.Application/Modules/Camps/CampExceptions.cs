@@ -21,4 +21,40 @@ internal static class CampExceptions
             "camp.field_not_editable",
             "One or more camp fields cannot be changed in its current status."
         );
+
+    public static BusinessNotFoundException TeamNotFound() =>
+        new("camp.team_not_found", "The team was not found.");
+
+    public static BusinessConflictException TeamInactive() =>
+        new("camp.team_inactive", "The team is inactive.");
+
+    public static BusinessConflictException TeamAlreadyAssigned() =>
+        new("camp.team_already_assigned", "The team is already assigned to this camp.");
+
+    public static BusinessNotFoundException AssignmentNotFound() =>
+        new("camp.assignment_not_found", "The camp assignment was not found.");
+
+    public static BusinessConflictException NoTeamsAssigned() =>
+        new(
+            "camp.no_teams_assigned",
+            "At least one team must be assigned before the camp can start."
+        );
+
+    public static BusinessConflictException TeamMissingRoles(IReadOnlyCollection<string> codes) =>
+        new(
+            "camp.team_missing_roles",
+            $"Assigned teams are missing required responsibilities: {string.Join(", ", codes)}."
+        );
+
+    public static BusinessConflictException TeamScheduleConflict() =>
+        new("camp.team_schedule_conflict", "The team is unavailable during this camp schedule.");
+
+    public static BusinessConflictException UserScheduleConflict() =>
+        new(
+            "camp.user_schedule_conflict",
+            "A team member is unavailable during this camp schedule."
+        );
+
+    public static BusinessConflictException TeamInUse() =>
+        new("camp.team_in_use", "The team is assigned to an active camp.");
 }

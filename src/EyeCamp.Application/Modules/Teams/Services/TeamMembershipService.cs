@@ -8,7 +8,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EyeCamp.Application.Modules.Teams.Services;
 
-public sealed class TeamMembershipService(IEyeCampDbContext dbContext, IUserLookup userLookup)
+public sealed class TeamMembershipService(
+    IEyeCampDbContext dbContext,
+    IUserLookup userLookup,
+    IEnumerable<ITeamChangeGuard> guards
+)
 {
     public async Task<IReadOnlyCollection<TeamMemberResponse>> GetMembersAsync(
         Guid teamId,
@@ -44,6 +48,13 @@ public sealed class TeamMembershipService(IEyeCampDbContext dbContext, IUserLook
             throw TeamExceptions.TeamInactive();
         var user = await GetActiveUserAsync(request.UserId, cancellationToken);
         await EnsureNotCurrentMemberAsync(teamId, request.UserId, cancellationToken);
+        foreach (var guard in guards)
+            await guard.EnsureCanChangeMembersAsync(
+                teamId,
+                [request.UserId],
+                [],
+                cancellationToken
+            );
         var membership = new TeamMembership(
             Guid.NewGuid(),
             teamId,
@@ -68,8 +79,43 @@ public sealed class TeamMembershipService(IEyeCampDbContext dbContext, IUserLook
         );
         if (membership is null)
             throw TeamExceptions.MemberNotFound();
+        foreach (var guard in guards)
+            await guard.EnsureCanChangeMembersAsync(teamId, [], [userId], cancellationToken);
         membership.Leave(DateTime.UtcNow);
         await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<TeamMemberResponse> ReplaceAsync(
+        Guid teamId,
+        ReplaceTeamMemberRequest request,
+        CancellationToken cancellationToken
+    )
+    {
+        var team = await FindTeamAsync(teamId, cancellationToken);
+        if (!team.IsActive)
+            throw TeamExceptions.TeamInactive();
+        var outgoing = await dbContext.TeamMemberships.FirstOrDefaultAsync(
+            item =>
+                item.TeamId == teamId
+                && item.UserId == request.OutgoingUserId
+                && item.LeftAt == null,
+            cancellationToken
+        ) ?? throw TeamExceptions.MemberNotFound();
+        var incoming = await GetActiveUserAsync(request.IncomingUserId, cancellationToken);
+        await EnsureNotCurrentMemberAsync(teamId, request.IncomingUserId, cancellationToken);
+        foreach (var guard in guards)
+            await guard.EnsureCanChangeMembersAsync(
+                teamId,
+                [request.IncomingUserId],
+                [request.OutgoingUserId],
+                cancellationToken
+            );
+        var now = DateTime.UtcNow;
+        outgoing.Leave(now);
+        var membership = new TeamMembership(Guid.NewGuid(), teamId, request.IncomingUserId, now);
+        dbContext.TeamMemberships.Add(membership);
+        await SaveWithMembershipConflictHandlingAsync(cancellationToken);
+        return ToResponse(membership, incoming);
     }
 
     private async Task<Team> FindTeamAsync(Guid teamId, CancellationToken cancellationToken)

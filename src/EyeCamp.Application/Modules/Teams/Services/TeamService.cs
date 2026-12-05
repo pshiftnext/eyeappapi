@@ -9,7 +9,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EyeCamp.Application.Modules.Teams.Services;
 
-public sealed class TeamService(IEyeCampDbContext dbContext, ICurrentUser currentUser)
+public sealed class TeamService(
+    IEyeCampDbContext dbContext,
+    ICurrentUser currentUser,
+    IEnumerable<ITeamChangeGuard> guards
+)
 {
     public async Task<TeamResponse> CreateAsync(
         CreateTeamRequest request,
@@ -68,6 +72,8 @@ public sealed class TeamService(IEyeCampDbContext dbContext, ICurrentUser curren
     public async Task DeactivateAsync(Guid id, CancellationToken cancellationToken)
     {
         var team = await FindTeamForUpdateAsync(id, cancellationToken);
+        foreach (var guard in guards)
+            await guard.EnsureCanDeactivateAsync(id, cancellationToken);
         team.Deactivate();
         await dbContext.SaveChangesAsync(cancellationToken);
     }

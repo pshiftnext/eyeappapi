@@ -16,12 +16,14 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
                 table: "Users",
                 type: "uniqueidentifier",
                 nullable: false,
-                defaultValue: new Guid("00000000-0000-0000-0000-000000000000"));
+                defaultValue: new Guid("00000000-0000-0000-0000-000000000000")
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_Users_OrganizationId",
                 table: "Users",
-                column: "OrganizationId");
+                column: "OrganizationId"
+            );
 
             migrationBuilder.AddForeignKey(
                 name: "FK_Users_Organizations_OrganizationId",
@@ -29,7 +31,8 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
                 column: "OrganizationId",
                 principalTable: "Organizations",
                 principalColumn: "Id",
-                onDelete: ReferentialAction.Restrict);
+                onDelete: ReferentialAction.Restrict
+            );
         }
 
         /// <inheritdoc />
@@ -37,15 +40,12 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
         {
             migrationBuilder.DropForeignKey(
                 name: "FK_Users_Organizations_OrganizationId",
-                table: "Users");
+                table: "Users"
+            );
 
-            migrationBuilder.DropIndex(
-                name: "IX_Users_OrganizationId",
-                table: "Users");
+            migrationBuilder.DropIndex(name: "IX_Users_OrganizationId", table: "Users");
 
-            migrationBuilder.DropColumn(
-                name: "OrganizationId",
-                table: "Users");
+            migrationBuilder.DropColumn(name: "OrganizationId", table: "Users");
         }
     }
 }

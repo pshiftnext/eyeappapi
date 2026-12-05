@@ -6,4 +6,9 @@ public interface IUserLookup
         IReadOnlyCollection<Guid> userIds,
         CancellationToken cancellationToken
     );
+
+    Task<IReadOnlyCollection<UserStaffingReference>> GetStaffingReferencesAsync(
+        IReadOnlyCollection<Guid> userIds,
+        CancellationToken cancellationToken
+    );
 }
