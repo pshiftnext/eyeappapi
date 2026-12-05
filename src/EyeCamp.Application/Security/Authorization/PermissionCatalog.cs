@@ -1,5 +1,6 @@
 using EyeCamp.Application.Modules.Camps;
 using EyeCamp.Application.Modules.Schools;
+using EyeCamp.Application.Modules.Students;
 using EyeCamp.Application.Modules.Teams;
 using EyeCamp.Application.Modules.Users;
 
@@ -26,6 +27,10 @@ public static class PermissionCatalog
         SchoolPermissions.Create,
         SchoolPermissions.Edit,
         SchoolPermissions.Archive,
+        StudentPermissions.View,
+        StudentPermissions.Create,
+        StudentPermissions.Edit,
+        StudentPermissions.Archive,
         CampPermissions.View,
         CampPermissions.Create,
         CampPermissions.Edit,

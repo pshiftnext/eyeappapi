@@ -401,6 +401,26 @@ The detailed API, security and operational requirements for these concerns are o
 8. Treat team-level data isolation as a security requirement.
 9. Record material architectural deviations.
 
+## Offline and node architecture
+
+- **Terms.** Central = the main system. Node = the SQL Server Express server at a camp site that devices connect to. Bundle = the package central sends to a node before the camp. Change feed = the records the node sends back to central.
+- **Topology.** Each team uses exactly one node during a camp. One node serves several teams, but only teams of one camp. The node is assigned per camp assignment (`CampTeam.NodeId`, set when a node registry exists). A `Camp` has no `NodeId`. A central `Nodes` module (name, credential, status) comes later.
+- **One codebase, two modes.** The node runs the same backend in node mode, with SQL Server Express, the same EF Core model, its own JWT signing key, bootstrap disabled, and migrations applied through a migration bundle in the installer. Image files are stored on disk, not in the database.
+- **Thin clients.** Devices hold no data and no business logic. Drafts are saved on the node. If a device loses the camp network, it cannot work. The node is a single point of failure: backups, backup status and a spare node procedure are required.
+- **Authentication is local.** The node verifies logins against password hashes from the bundle and issues its own tokens. Central never validates node tokens.
+- **Ownership (who wins on conflict).**
+    - Users, schools, camps, assignments: central only; central wins.
+    - Memberships of the camp's teams: central before start; the node once the camp is InProgress; the node wins.
+    - Visits and clinical records: node only; node wins; a completed or finalized record is never silently overwritten, conflicts are flagged.
+    - Students added on site: node; central flags duplicates.
+- **Bundle.** One per node. Contains the organization, the camp, its school, the assigned teams and their members, user accounts of members, a replacement pool of active users with a field role (optionally administrator-selected), and the roster. It is built, versioned, imported in one transaction and keeps the original ids. Import is a system operation that bypasses `ICurrentUser` and permissions. A bundle can also be a file imported manually.
+- **Replacement on the node.** Uses the same membership and swap services and the same `ITeamChangeGuard`. Coverage is enforced fully; overlap is checked only against local data. Central re-validates on sync and raises attention if a person is double-booked.
+- **Change feed.** Ordered records with id, version and type. Central applies them idempotently, per record type according to ownership. Sync states per record: pending, synced, failed, conflict. They live in a separate Sync module, filled from `SaveChanges`.
+- **Camp start and completion.** Central starts, completes and finalizes camps for now. The node never changes camp status. Open: the client may ask for node-side start.
+- **Day-one entity rules for Roster and Screening.** GUID ids generated in application code (time-ordered). An application-incremented `Version` on every syncable record. Server-assigned `CreatedAt` and `UpdatedAt`. No hard deletes. `CampId` and `TeamId` on every visit and clinical child record.
+- **Not now.** Nodes module, Sync module, bundle format, node installer, TLS certificates for the camp network, how devices find the node.
+- **Open.** Password changes made centrally only reach a node with a newer bundle. The size of the replacement pool. Who may start a camp.
+
 ## 17. Related Documents
 
 | Document                        | Responsibility                                 |

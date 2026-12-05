@@ -17,6 +17,7 @@
 ## Placement rules
 
 - Exception factories: module-internal failures go in an `internal static <Module>Exceptions` class inside that module. Failures thrown across layers or modules go in a public static class in `Application/Security` or `Application/Common`. Exception types stay public; only factory visibility varies.
+- Follow folder strcture and naming conventions from other modules.
 - Never put an exception factory in an API or Infrastructure implementation file.
 
 ## Dependency injection

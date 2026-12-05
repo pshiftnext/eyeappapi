@@ -8,6 +8,7 @@ using EyeCamp.Domain.Modules.Organizations;
 using EyeCamp.Domain.Modules.Schools;
 using EyeCamp.Domain.Modules.Teams;
 using EyeCamp.Domain.Modules.Users;
+using EyeCamp.Domain.Students;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
@@ -35,6 +36,8 @@ public sealed class EyeCampDbContext(
     public DbSet<Camp> Camps => Set<Camp>();
 
     public DbSet<CampTeam> CampTeams => Set<CampTeam>();
+
+    public DbSet<Student> Students => Set<Student>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

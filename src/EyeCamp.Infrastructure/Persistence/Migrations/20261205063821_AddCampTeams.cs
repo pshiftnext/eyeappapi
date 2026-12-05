@@ -19,7 +19,7 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
                     CampId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     TeamId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                     AssignedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    UnassignedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
+                    UnassignedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 },
                 constraints: table =>
                 {
@@ -29,27 +29,30 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
                         column: x => x.CampId,
                         principalTable: "Camps",
                         principalColumn: "Id",
-                        onDelete: ReferentialAction.Restrict);
-                });
+                        onDelete: ReferentialAction.Restrict
+                    );
+                }
+            );
 
             migrationBuilder.CreateIndex(
                 name: "IX_CampTeams_TeamId",
                 table: "CampTeams",
-                column: "TeamId");
+                column: "TeamId"
+            );
 
             migrationBuilder.CreateIndex(
                 name: "UX_CampTeams_Active_CampId_TeamId",
                 table: "CampTeams",
                 columns: new[] { "CampId", "TeamId" },
                 unique: true,
-                filter: "[UnassignedAt] IS NULL");
+                filter: "[UnassignedAt] IS NULL"
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
-                name: "CampTeams");
+            migrationBuilder.DropTable(name: "CampTeams");
         }
     }
 }
