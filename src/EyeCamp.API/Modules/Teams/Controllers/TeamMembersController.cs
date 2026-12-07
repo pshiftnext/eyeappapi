@@ -12,8 +12,8 @@ public sealed class TeamMembersController(TeamMembershipService membershipServic
 {
     [HttpGet]
     [HasPermission(TeamPermissions.ViewMembers)]
-    [ProducesResponseType<IReadOnlyCollection<TeamMemberResponse>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyCollection<TeamMemberResponse>>> GetMembers(
+    [ProducesResponseType<TeamMembershipResponse>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<TeamMembershipResponse>> GetMembers(
         Guid teamId,
         CancellationToken cancellationToken
     ) => Ok(await membershipService.GetMembersAsync(teamId, cancellationToken));

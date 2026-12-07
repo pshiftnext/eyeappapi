@@ -11,3 +11,8 @@ public sealed record TeamMemberResponse(
     bool IsActive,
     DateTime JoinedAt
 );
+
+public sealed record TeamMembershipResponse(
+    Guid TeamId,
+    IReadOnlyCollection<TeamMemberResponse> Members
+);

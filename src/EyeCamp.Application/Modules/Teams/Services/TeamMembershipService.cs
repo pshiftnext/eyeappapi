@@ -14,7 +14,7 @@ public sealed class TeamMembershipService(
     IEnumerable<ITeamChangeGuard> guards
 )
 {
-    public async Task<IReadOnlyCollection<TeamMemberResponse>> GetMembersAsync(
+    public async Task<TeamMembershipResponse> GetMembersAsync(
         Guid teamId,
         CancellationToken cancellationToken
     )
@@ -29,12 +29,13 @@ public sealed class TeamMembershipService(
             memberships.Select(membership => membership.UserId).Distinct().ToArray(),
             cancellationToken
         );
-        return memberships
+        var members = memberships
             .Where(membership => users.ContainsKey(membership.UserId))
             .Select(membership => ToResponse(membership, users[membership.UserId]))
             .OrderBy(member => member.LastName)
             .ThenBy(member => member.FirstName)
             .ToArray();
+        return new TeamMembershipResponse(teamId, members);
     }
 
     public async Task<TeamMemberResponse> AddMemberAsync(

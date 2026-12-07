@@ -13,7 +13,10 @@ public static class ApplicationServiceCollectionExtensions
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddValidatorsFromAssembly(typeof(ApplicationServiceCollectionExtensions).Assembly);
+        services.AddValidatorsFromAssembly(
+            typeof(ApplicationServiceCollectionExtensions).Assembly,
+            includeInternalTypes: true
+        );
         services.AddOrganizations();
         services.AddUsers();
         services.AddTeams();
