@@ -14,100 +14,164 @@ internal static class StudentImportClassifier
         out Guid? match
     )
     {
-        reason = null;
-        match = null;
-        if (string.IsNullOrWhiteSpace(row.FullName))
-            return Reject("missing_full_name", out reason);
-        if (string.IsNullOrWhiteSpace(row.Class))
-            return Reject("missing_class", out reason);
-        if (
-            row.FullName.Length > Student.FullNameMaxLength
-            || row.Class.Length > Student.ClassMaxLength
-            || (row.Section?.Length ?? 0) > Student.SectionMaxLength
-            || (row.RollNumber?.Length ?? 0) > Student.RollNumberMaxLength
-            || (row.SchoolStudentId?.Length ?? 0) > Student.SchoolStudentIdMaxLength
-        )
-            return Reject("value_too_long", out reason);
-        var key = StudentKeys.BuildDuplicateKey(
-            row.FullName,
-            row.Class,
-            row.Section,
-            row.RollNumber
-        );
-        var id = StudentKeys.NormalizeId(row.SchoolStudentId);
-        if (
-            prior.Any(item =>
-                (id != null && StudentKeys.NormalizeId(item.SchoolStudentId) == id)
-                || StudentKeys.BuildDuplicateKey(
-                    item.FullName ?? "",
-                    item.Class ?? "",
-                    item.Section,
-                    item.RollNumber
-                ) == key
-            )
-        )
-            return StudentImportOutcome.DuplicateInFile;
-        var byId = id is null
-            ? null
-            : existing.FirstOrDefault(item => StudentKeys.NormalizeId(item.SchoolStudentId) == id);
-        if (byId is not null)
-        {
-            match = byId.Id;
-            if (!byId.IsActive)
-                return Reject("archived", out reason);
-            if (byId.DuplicateKey == key && byId.SchoolStudentId == id)
-                return StudentImportOutcome.Unchanged;
-            if (
-                existing.Any(item => item.Id != byId.Id && item.DuplicateKey == key)
-                || prior.Any(item =>
-                    StudentKeys.BuildDuplicateKey(
-                        item.FullName ?? "",
-                        item.Class ?? "",
-                        item.Section,
-                        item.RollNumber
-                    ) == key
-                )
-            )
-                return Reject("duplicate_key_conflict", out reason);
-            return StudentImportOutcome.Update;
-        }
-        var exact = existing.FirstOrDefault(item => item.DuplicateKey == key);
-        if (exact is not null)
-        {
-            match = exact.Id;
-            if (!exact.IsActive)
-                return Reject("archived", out reason);
-            if (id is null)
-                return StudentImportOutcome.Unchanged;
-            return exact.SchoolStudentId is null
-                ? StudentImportOutcome.Update
-                : Reject("id_conflict", out reason);
-        }
-        var possible = existing.FirstOrDefault(item =>
-            item.IsActive
-            && item.NormalizedName == StudentKeys.Normalize(row.FullName)
-            && StudentKeys.Normalize(item.Class) == StudentKeys.Normalize(row.Class)
-            && StudentKeys.Normalize(item.Section) == StudentKeys.Normalize(row.Section)
-        );
-        if (possible is not null)
-        {
-            match = possible.Id;
-            return StudentImportOutcome.PossibleDuplicate;
-        }
-        if (
-            prior.Any(item =>
-                StudentKeys.Normalize(item.FullName) == StudentKeys.Normalize(row.FullName)
-                && StudentKeys.Normalize(item.Class) == StudentKeys.Normalize(row.Class)
-                && StudentKeys.Normalize(item.Section) == StudentKeys.Normalize(row.Section)
-            )
-        )
-            return StudentImportOutcome.PossibleDuplicate;
-        return StudentImportOutcome.New;
+        var result = Classify(CreateContext(row, existing, prior));
+        reason = result.Reason;
+        match = result.MatchedStudentId;
+        return result.Outcome;
     }
 
-    private static StudentImportOutcome Reject(string code, out string? reason)
+    private static ClassificationResult Classify(ClassificationContext context)
     {
-        reason = code;
-        return StudentImportOutcome.Rejected;
+        var invalidInput = Validate(context.Row);
+        if (invalidInput.HasValue)
+            return invalidInput.Value;
+
+        if (IsDuplicateInPriorRows(context))
+            return new(StudentImportOutcome.DuplicateInFile);
+
+        var byId = ClassifyBySchoolStudentId(context);
+        if (byId.HasValue)
+            return byId.Value;
+
+        var byDuplicateKey = ClassifyByDuplicateKey(context);
+        if (byDuplicateKey.HasValue)
+            return byDuplicateKey.Value;
+
+        return IsPossibleDuplicate(context)
+            ? new(StudentImportOutcome.PossibleDuplicate)
+            : new(StudentImportOutcome.New);
     }
+
+    private static ClassificationContext CreateContext(
+        RosterRow row,
+        IReadOnlyCollection<Student> existing,
+        IReadOnlyCollection<RosterRow> prior
+    ) =>
+        new(
+            row,
+            existing,
+            prior,
+            StudentKeys.BuildDuplicateKey(row.FullName!, row.Class!, row.Section, row.RollNumber),
+            StudentKeys.NormalizeId(row.SchoolStudentId)
+        );
+
+    private static ClassificationResult? Validate(RosterRow row)
+    {
+        if (string.IsNullOrWhiteSpace(row.FullName))
+            return Reject("missing_full_name");
+        if (string.IsNullOrWhiteSpace(row.Class))
+            return Reject("missing_class");
+        if (HasValueTooLong(row))
+            return Reject("value_too_long");
+        return null;
+    }
+
+    private static bool HasValueTooLong(RosterRow row) =>
+        row.FullName!.Length > Student.FullNameMaxLength
+        || row.Class!.Length > Student.ClassMaxLength
+        || (row.Section?.Length ?? 0) > Student.SectionMaxLength
+        || (row.RollNumber?.Length ?? 0) > Student.RollNumberMaxLength
+        || (row.SchoolStudentId?.Length ?? 0) > Student.SchoolStudentIdMaxLength;
+
+    private static bool IsDuplicateInPriorRows(ClassificationContext context) =>
+        context.Prior.Any(item =>
+            (
+                context.SchoolStudentId is not null
+                && StudentKeys.NormalizeId(item.SchoolStudentId) == context.SchoolStudentId
+            )
+            || StudentKeys.BuildDuplicateKey(
+                item.FullName ?? "",
+                item.Class ?? "",
+                item.Section,
+                item.RollNumber
+            ) == context.DuplicateKey
+        );
+
+    private static ClassificationResult? ClassifyBySchoolStudentId(ClassificationContext context)
+    {
+        if (context.SchoolStudentId is null)
+            return null;
+
+        var student = context.Existing.FirstOrDefault(item =>
+            StudentKeys.NormalizeId(item.SchoolStudentId) == context.SchoolStudentId
+        );
+        if (student is null)
+            return null;
+
+        if (!student.IsActive)
+            return Reject("archived", student.Id);
+        if (
+            student.DuplicateKey == context.DuplicateKey
+            && student.SchoolStudentId == context.SchoolStudentId
+        )
+            return new(StudentImportOutcome.Unchanged, MatchedStudentId: student.Id);
+        if (HasDuplicateKeyConflict(context, student.Id))
+            return Reject("duplicate_key_conflict", student.Id);
+        return new(StudentImportOutcome.Update, MatchedStudentId: student.Id);
+    }
+
+    private static ClassificationResult? ClassifyByDuplicateKey(ClassificationContext context)
+    {
+        var student = context.Existing.FirstOrDefault(item =>
+            item.DuplicateKey == context.DuplicateKey
+        );
+        if (student is null)
+            return null;
+
+        if (!student.IsActive)
+            return Reject("archived", student.Id);
+        if (context.SchoolStudentId is null)
+            return new(StudentImportOutcome.Unchanged, MatchedStudentId: student.Id);
+        return student.SchoolStudentId is null
+            ? new(StudentImportOutcome.Update, MatchedStudentId: student.Id)
+            : Reject("id_conflict", student.Id);
+    }
+
+    private static bool HasDuplicateKeyConflict(ClassificationContext context, Guid studentId) =>
+        context.Existing.Any(item =>
+            item.Id != studentId && item.DuplicateKey == context.DuplicateKey
+        )
+        || context.Prior.Any(item =>
+            StudentKeys.BuildDuplicateKey(
+                item.FullName ?? "",
+                item.Class ?? "",
+                item.Section,
+                item.RollNumber
+            ) == context.DuplicateKey
+        );
+
+    private static bool IsPossibleDuplicate(ClassificationContext context)
+    {
+        var normalizedName = StudentKeys.Normalize(context.Row.FullName);
+        var normalizedClass = StudentKeys.Normalize(context.Row.Class);
+        var normalizedSection = StudentKeys.Normalize(context.Row.Section);
+        return context.Existing.Any(item =>
+                item.IsActive
+                && item.NormalizedName == normalizedName
+                && StudentKeys.Normalize(item.Class) == normalizedClass
+                && StudentKeys.Normalize(item.Section) == normalizedSection
+            )
+            || context.Prior.Any(item =>
+                StudentKeys.Normalize(item.FullName) == normalizedName
+                && StudentKeys.Normalize(item.Class) == normalizedClass
+                && StudentKeys.Normalize(item.Section) == normalizedSection
+            );
+    }
+
+    private static ClassificationResult Reject(string code, Guid? matchedStudentId = null) =>
+        new(StudentImportOutcome.Rejected, code, matchedStudentId);
+
+    private sealed record ClassificationContext(
+        RosterRow Row,
+        IReadOnlyCollection<Student> Existing,
+        IReadOnlyCollection<RosterRow> Prior,
+        string DuplicateKey,
+        string? SchoolStudentId
+    );
+
+    private readonly record struct ClassificationResult(
+        StudentImportOutcome Outcome,
+        string? Reason = null,
+        Guid? MatchedStudentId = null
+    );
 }
