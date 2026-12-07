@@ -23,73 +23,123 @@ public sealed class StudentImportService(
         CancellationToken ct
     )
     {
+        var import = await GetPreviewedImportAsync(importId, ct);
+        var school = await GetActiveSchoolAsync(import.SchoolId, ct);
+        var rows = await LoadImportRowsAsync(importId, ct);
+        var existing = await LoadStudentsAsync(import.SchoolId, ct);
+        var state = new ConfirmationState(
+            school,
+            existing,
+            request.ExcludeRowNumbers?.ToHashSet() ?? [],
+            user.OrganizationId
+        );
+        ApplyRows(rows, state);
+        import.Confirm(user.UserId, DateTime.UtcNow, state.CreatedCount, state.UpdatedCount);
+        await SaveConfirmedImportAsync(ct);
+        return ToSummaryResponse(
+            import,
+            school.Name,
+            new AppliedCounts(state.CreatedCount, state.UpdatedCount)
+        );
+    }
+
+    private async Task<StudentImport> GetPreviewedImportAsync(Guid importId, CancellationToken ct)
+    {
         var import = await db.StudentImports.FirstOrDefaultAsync(item => item.Id == importId, ct)
             ?? throw StudentImportExceptions.NotFound();
         if (import.Status != StudentImportStatus.Previewed)
             throw StudentImportExceptions.InvalidStatus();
-        var school = await schools.GetAsync(import.SchoolId, ct)
+        return import;
+    }
+
+    private async Task<SchoolReference> GetActiveSchoolAsync(Guid schoolId, CancellationToken ct)
+    {
+        var school = await schools.GetAsync(schoolId, ct)
             ?? throw StudentImportExceptions.SchoolNotFound();
         if (!school.IsActive)
             throw StudentImportExceptions.SchoolArchived();
-        var excluded = request.ExcludeRowNumbers?.ToHashSet() ?? [];
-        var rows = await db
+        return school;
+    }
+
+    private async Task<StudentImportRow[]> LoadImportRowsAsync(
+        Guid importId,
+        CancellationToken ct
+    ) =>
+        await db
             .StudentImportRows.Where(row => row.ImportId == importId)
             .OrderBy(row => row.RowNumber)
             .ToArrayAsync(ct);
-        var existing = await db
-            .Students.Where(student => student.SchoolId == import.SchoolId)
-            .ToArrayAsync(ct);
-        var prior = new List<RosterRow>();
-        var created = 0;
-        var updated = 0;
+
+    private async Task<Student[]> LoadStudentsAsync(Guid schoolId, CancellationToken ct) =>
+        await db.Students.Where(student => student.SchoolId == schoolId).ToArrayAsync(ct);
+
+    private void ApplyRows(IReadOnlyCollection<StudentImportRow> rows, ConfirmationState state)
+    {
         foreach (var row in rows)
+            ApplyRow(row, state);
+    }
+
+    private void ApplyRow(StudentImportRow row, ConfirmationState state)
+    {
+        var rosterRow = ToRosterRow(row);
+        var classification = ClassifyRow(rosterRow, state);
+        if (!state.ExcludedRowNumbers.Contains(row.RowNumber))
+            ApplyOutcome(classification, state);
+        if (classification.Outcome != StudentImportOutcome.Rejected)
+            state.PriorRows.Add(rosterRow);
+    }
+
+    private static ClassifiedRow ClassifyRow(RosterRow row, ConfirmationState state)
+    {
+        var outcome = StudentImportClassifier.Classify(
+            row,
+            state.ExistingStudents,
+            state.PriorRows,
+            out _,
+            out var matchedStudentId
+        );
+        return new(row, outcome, matchedStudentId);
+    }
+
+    private void ApplyOutcome(ClassifiedRow classification, ConfirmationState state)
+    {
+        if (
+            classification.Outcome
+            is StudentImportOutcome.New
+                or StudentImportOutcome.PossibleDuplicate
+        )
         {
-            var rosterRow = new RosterRow(
-                row.RowNumber,
-                row.SchoolStudentId,
-                row.FullName,
-                row.Class,
-                row.Section,
-                row.RollNumber
+            db.Students.Add(
+                CreateStudent(classification.Row, state.School.Id, state.OrganizationId)
             );
-            var outcome = StudentImportClassifier.Classify(
-                rosterRow,
-                existing,
-                prior,
-                out _,
-                out var matchId
-            );
-            if (!excluded.Contains(row.RowNumber))
-            {
-                if (outcome is StudentImportOutcome.New or StudentImportOutcome.PossibleDuplicate)
-                {
-                    db.Students.Add(CreateStudent(rosterRow, school.Id, user.OrganizationId));
-                    created++;
-                }
-                else if (outcome == StudentImportOutcome.Update && matchId.HasValue)
-                {
-                    var student = existing.First(item => item.Id == matchId.Value);
-                    student.Update(
-                        row.FullName!,
-                        row.Class!,
-                        row.Section,
-                        row.RollNumber,
-                        StudentKeys.NormalizeId(row.SchoolStudentId),
-                        StudentKeys.Normalize(row.FullName),
-                        StudentKeys.BuildDuplicateKey(
-                            row.FullName!,
-                            row.Class!,
-                            row.Section,
-                            row.RollNumber
-                        )
-                    );
-                    updated++;
-                }
-            }
-            if (outcome != StudentImportOutcome.Rejected)
-                prior.Add(rosterRow);
+            state.CreatedCount++;
         }
-        import.Confirm(user.UserId, DateTime.UtcNow, created, updated);
+        else if (
+            classification.Outcome == StudentImportOutcome.Update
+            && classification.MatchedStudentId.HasValue
+        )
+        {
+            UpdateStudent(classification.Row, classification.MatchedStudentId.Value, state);
+        }
+    }
+
+    private static void UpdateStudent(RosterRow row, Guid matchedStudentId, ConfirmationState state)
+    {
+        var student = state.ExistingStudents.First(item => item.Id == matchedStudentId);
+        student.Update(
+            row.FullName!,
+            row.Class!,
+            row.Section,
+            row.RollNumber,
+            StudentKeys.NormalizeId(row.SchoolStudentId),
+            StudentKeys.Normalize(row.FullName),
+            StudentKeys.BuildDuplicateKey(row.FullName!, row.Class!, row.Section, row.RollNumber)
+        );
+        state.UpdatedCount++;
+    }
+
+    private async Task SaveConfirmedImportAsync(CancellationToken ct)
+    {
         try
         {
             await db.SaveChangesAsync(ct);
@@ -104,25 +154,17 @@ public sealed class StudentImportService(
         {
             throw StudentExceptions.Duplicate();
         }
-        return new(
-            import.Id,
-            import.SchoolId,
-            school.Name,
-            import.FileName,
-            StudentImportCodes.ToCode(import.Status),
-            import.TotalRows,
-            import.NewCount,
-            import.UpdateCount,
-            import.UnchangedCount,
-            import.PossibleDuplicateCount,
-            import.DuplicateInFileCount,
-            import.RejectedCount,
-            created,
-            updated,
-            import.CreatedAt,
-            import.ConfirmedAt
-        );
     }
+
+    private static RosterRow ToRosterRow(StudentImportRow row) =>
+        new(
+            row.RowNumber,
+            row.SchoolStudentId,
+            row.FullName,
+            row.Class,
+            row.Section,
+            row.RollNumber
+        );
 
     private static Student CreateStudent(RosterRow row, Guid schoolId, Guid organizationId) =>
         new(
@@ -177,39 +219,10 @@ public sealed class StudentImportService(
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToArrayAsync(ct);
-        var summary = new Contracts.StudentImportSummaryResponse(
-            item.Id,
-            item.SchoolId,
-            school?.Name,
-            item.FileName,
-            StudentImportCodes.ToCode(item.Status),
-            item.TotalRows,
-            item.NewCount,
-            item.UpdateCount,
-            item.UnchangedCount,
-            item.PossibleDuplicateCount,
-            item.DuplicateInFileCount,
-            item.RejectedCount,
-            item.AppliedCreatedCount,
-            item.AppliedUpdatedCount,
-            item.CreatedAt,
-            item.ConfirmedAt
-        );
         return new(
-            summary,
+            ToSummaryResponse(item, school?.Name),
             new PagedResult<Contracts.StudentImportRowResponse>(
-                rows.Select(row => new Contracts.StudentImportRowResponse(
-                        row.RowNumber,
-                        row.SchoolStudentId,
-                        row.FullName,
-                        row.Class,
-                        row.Section,
-                        row.RollNumber,
-                        StudentImportCodes.ToCode(row.Outcome),
-                        row.ReasonCode,
-                        row.MatchedStudentId
-                    ))
-                    .ToArray(),
+                rows.Select(ToRowResponse).ToArray(),
                 page,
                 pageSize,
                 total
@@ -241,24 +254,9 @@ public sealed class StudentImportService(
         );
         return new(
             items
-                .Select(item => new Contracts.StudentImportSummaryResponse(
-                    item.Id,
-                    item.SchoolId,
-                    names.GetValueOrDefault(item.SchoolId)?.Name,
-                    item.FileName,
-                    StudentImportCodes.ToCode(item.Status),
-                    item.TotalRows,
-                    item.NewCount,
-                    item.UpdateCount,
-                    item.UnchangedCount,
-                    item.PossibleDuplicateCount,
-                    item.DuplicateInFileCount,
-                    item.RejectedCount,
-                    item.AppliedCreatedCount,
-                    item.AppliedUpdatedCount,
-                    item.CreatedAt,
-                    item.ConfirmedAt
-                ))
+                .Select(item =>
+                    ToSummaryResponse(item, names.GetValueOrDefault(item.SchoolId)?.Name)
+                )
                 .ToArray(),
             page,
             pageSize,
@@ -273,84 +271,142 @@ public sealed class StudentImportService(
         CancellationToken ct
     )
     {
-        var school = await schools.GetAsync(schoolId, ct)
-            ?? throw StudentImportExceptions.SchoolNotFound();
-        if (!school.IsActive)
-            throw StudentImportExceptions.SchoolArchived();
-        if (
-            !string.Equals(Path.GetExtension(fileName), ".xlsx", StringComparison.OrdinalIgnoreCase)
-        )
-            throw StudentImportExceptions.InvalidFile();
-        var read = workbook.ReadRows(stream, StudentImportLimits.MaximumRows);
-        if (read.TooManyRows)
-            throw StudentImportExceptions.TooManyRows();
-        if (!read.IsValid)
-            throw StudentImportExceptions.InvalidFile();
-        var existing = await db
-            .Students.AsNoTracking()
-            .Where(student => student.SchoolId == schoolId)
-            .ToArrayAsync(ct);
-        var entities = new List<StudentImportRow>();
-        var prior = new List<RosterRow>();
-        foreach (var row in read.Rows)
-        {
-            var outcome = StudentImportClassifier.Classify(
-                row,
-                existing,
-                prior,
-                out var reason,
-                out var match
-            );
-            entities.Add(
-                new(
-                    Guid.Empty,
-                    row.RowNumber,
-                    row.SchoolStudentId,
-                    row.FullName,
-                    row.Class,
-                    row.Section,
-                    row.RollNumber,
-                    outcome,
-                    reason,
-                    match
-                )
-            );
-            if (outcome != StudentImportOutcome.Rejected)
-                prior.Add(row);
-        }
+        var school = await GetActiveSchoolAsync(schoolId, ct);
+        var roster = ReadWorkbook(fileName, stream);
+        var existing = await LoadStudentsForPreviewAsync(schoolId, ct);
+        var previewRows = ClassifyRows(roster.Rows, existing);
         var import = new StudentImport(
             user.OrganizationId,
             schoolId,
             Path.GetFileName(fileName),
             user.UserId,
             DateTime.UtcNow,
-            entities
+            previewRows
         );
-        // Recreate rows with the generated import identifier.
-        var rows = read
-            .Rows.Select(
+        var rows = AttachImportId(import.Id, roster.Rows, previewRows);
+        await SavePreviewAsync(import, rows, ct);
+        return new(
+            ToSummaryResponse(import, school.Name),
+            new PagedResult<Contracts.StudentImportRowResponse>(
+                rows.Select(ToRowResponse).ToArray(),
+                1,
+                StudentImportLimits.PreviewPageSize,
+                rows.Length
+            )
+        );
+    }
+
+    private RosterReadResult ReadWorkbook(string fileName, Stream stream)
+    {
+        if (
+            !string.Equals(Path.GetExtension(fileName), ".xlsx", StringComparison.OrdinalIgnoreCase)
+        )
+            throw StudentImportExceptions.InvalidFile();
+        var result = workbook.ReadRows(stream, StudentImportLimits.MaximumRows);
+        if (result.TooManyRows)
+            throw StudentImportExceptions.TooManyRows();
+        if (!result.IsValid)
+            throw StudentImportExceptions.InvalidFile();
+        return result;
+    }
+
+    private async Task<Student[]> LoadStudentsForPreviewAsync(
+        Guid schoolId,
+        CancellationToken ct
+    ) =>
+        await db
+            .Students.AsNoTracking()
+            .Where(student => student.SchoolId == schoolId)
+            .ToArrayAsync(ct);
+
+    private static StudentImportRow[] ClassifyRows(
+        IReadOnlyCollection<RosterRow> rows,
+        IReadOnlyCollection<Student> existing
+    )
+    {
+        var classified = new List<StudentImportRow>(rows.Count);
+        var prior = new List<RosterRow>();
+        foreach (var row in rows)
+        {
+            var importRow = ClassifyRow(row, existing, prior);
+            classified.Add(importRow);
+            if (importRow.Outcome != StudentImportOutcome.Rejected)
+                prior.Add(row);
+        }
+        return classified.ToArray();
+    }
+
+    private static StudentImportRow ClassifyRow(
+        RosterRow row,
+        IReadOnlyCollection<Student> existing,
+        IReadOnlyCollection<RosterRow> prior
+    )
+    {
+        var outcome = StudentImportClassifier.Classify(
+            row,
+            existing,
+            prior,
+            out var reason,
+            out var matchedStudentId
+        );
+        return new(
+            Guid.Empty,
+            row.RowNumber,
+            row.SchoolStudentId,
+            row.FullName,
+            row.Class,
+            row.Section,
+            row.RollNumber,
+            outcome,
+            reason,
+            matchedStudentId
+        );
+    }
+
+    private static StudentImportRow[] AttachImportId(
+        Guid importId,
+        IReadOnlyCollection<RosterRow> rosterRows,
+        IReadOnlyList<StudentImportRow> classifiedRows
+    ) =>
+        rosterRows
+            .ToArray()
+            .Select(
                 (row, index) =>
                     new StudentImportRow(
-                        import.Id,
+                        importId,
                         row.RowNumber,
                         row.SchoolStudentId,
                         row.FullName,
                         row.Class,
                         row.Section,
                         row.RollNumber,
-                        entities[index].Outcome,
-                        entities[index].ReasonCode,
-                        entities[index].MatchedStudentId
+                        classifiedRows[index].Outcome,
+                        classifiedRows[index].ReasonCode,
+                        classifiedRows[index].MatchedStudentId
                     )
             )
             .ToArray();
+
+    private async Task SavePreviewAsync(
+        StudentImport import,
+        IReadOnlyCollection<StudentImportRow> rows,
+        CancellationToken ct
+    )
+    {
         db.StudentImports.Add(import);
         db.StudentImportRows.AddRange(rows);
         await db.SaveChangesAsync(ct);
-        var summary = new Contracts.StudentImportSummaryResponse(
+    }
+
+    private static Contracts.StudentImportSummaryResponse ToSummaryResponse(
+        StudentImport import,
+        string? schoolName,
+        AppliedCounts? appliedCounts = null
+    ) =>
+        new(
             import.Id,
-            schoolId,
-            school.Name,
+            import.SchoolId,
+            schoolName,
             import.FileName,
             StudentImportCodes.ToCode(import.Status),
             import.TotalRows,
@@ -360,30 +416,46 @@ public sealed class StudentImportService(
             import.PossibleDuplicateCount,
             import.DuplicateInFileCount,
             import.RejectedCount,
-            null,
-            null,
+            appliedCounts?.CreatedCount ?? import.AppliedCreatedCount,
+            appliedCounts?.UpdatedCount ?? import.AppliedUpdatedCount,
             import.CreatedAt,
-            null
+            import.ConfirmedAt
         );
-        return new(
-            summary,
-            new(
-                rows.Select(row => new Contracts.StudentImportRowResponse(
-                        row.RowNumber,
-                        row.SchoolStudentId,
-                        row.FullName,
-                        row.Class,
-                        row.Section,
-                        row.RollNumber,
-                        StudentImportCodes.ToCode(row.Outcome),
-                        row.ReasonCode,
-                        row.MatchedStudentId
-                    ))
-                    .ToArray(),
-                1,
-                50,
-                rows.Length
-            )
+
+    private static Contracts.StudentImportRowResponse ToRowResponse(StudentImportRow row) =>
+        new(
+            row.RowNumber,
+            row.SchoolStudentId,
+            row.FullName,
+            row.Class,
+            row.Section,
+            row.RollNumber,
+            StudentImportCodes.ToCode(row.Outcome),
+            row.ReasonCode,
+            row.MatchedStudentId
         );
+
+    private sealed class ConfirmationState(
+        SchoolReference school,
+        IReadOnlyCollection<Student> existingStudents,
+        IReadOnlySet<int> excludedRowNumbers,
+        Guid organizationId
+    )
+    {
+        public SchoolReference School { get; } = school;
+        public IReadOnlyCollection<Student> ExistingStudents { get; } = existingStudents;
+        public IReadOnlySet<int> ExcludedRowNumbers { get; } = excludedRowNumbers;
+        public Guid OrganizationId { get; } = organizationId;
+        public List<RosterRow> PriorRows { get; } = [];
+        public int CreatedCount { get; set; }
+        public int UpdatedCount { get; set; }
     }
+
+    private sealed record ClassifiedRow(
+        RosterRow Row,
+        StudentImportOutcome Outcome,
+        Guid? MatchedStudentId
+    );
+
+    private readonly record struct AppliedCounts(int CreatedCount, int UpdatedCount);
 }
