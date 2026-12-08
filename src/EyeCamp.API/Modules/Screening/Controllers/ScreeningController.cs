@@ -12,10 +12,10 @@ namespace EyeCamp.API.Modules.Screening.Controllers;
 public sealed class ScreeningController : ControllerBase
 {
     [HttpGet("camps"), HasPermission(ScreeningPermissions.Stage1View)]
-    public async Task<ActionResult<IReadOnlyCollection<CampWorkResponse>>> Camps(
-        [FromServices] CampWorkService service,
+    public async Task<ActionResult<IReadOnlyCollection<AssignedCampResponse>>> Camps(
+        [FromServices] AssignedCampService service,
         CancellationToken ct
-    ) => Ok(await service.ListCampsAsync(ct));
+    ) => Ok(await service.ListAsync(ct));
 
     [HttpGet("clinical-value-sets"), HasPermission(ScreeningPermissions.Stage1View)]
     public async Task<ActionResult<ClinicalValueSetsResponse>> ClinicalValueSets(
@@ -27,19 +27,19 @@ public sealed class ScreeningController : ControllerBase
     public async Task<ActionResult<IReadOnlyCollection<StudentIdentity>>> Students(
         Guid campId,
         [FromQuery] string? search,
-        [FromServices] CampWorkService service,
+        [FromServices] CampStudentService service,
         CancellationToken ct
-    ) => Ok(await service.SearchStudentsAsync(campId, search, ct));
+    ) => Ok(await service.SearchAsync(campId, search, ct));
 
     [HttpPost("camps/{campId:guid}/students"), HasPermission(ScreeningPermissions.Stage1Manage)]
     public async Task<ActionResult<StudentRegistrationResult>> Register(
         Guid campId,
         RegisterStudentRequest request,
-        [FromServices] CampWorkService service,
+        [FromServices] CampStudentService service,
         CancellationToken ct
     )
     {
-        var result = await service.RegisterStudentAsync(campId, request, ct);
+        var result = await service.RegisterAsync(campId, request, ct);
         return StatusCode(StatusCodes.Status201Created, result);
     }
 

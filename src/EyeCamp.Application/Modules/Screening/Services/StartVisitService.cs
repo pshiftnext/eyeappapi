@@ -26,7 +26,7 @@ public sealed class StartVisitService(
     )
     {
         ValidateSnapshot(request);
-        var context = await camps.GetWorkContextAsync(request.CampId, scope.TeamIds, ct);
+        var context = await camps.GetAssignedCampAsync(request.CampId, scope.TeamIds, ct);
         if (context is null || !context.IsInProgress)
             throw ScreeningExceptions.CampNotAvailable();
         var student = await students.GetAsync(request.StudentId, ct);

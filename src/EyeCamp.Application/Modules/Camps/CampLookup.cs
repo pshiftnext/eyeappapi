@@ -6,7 +6,7 @@ namespace EyeCamp.Application.Modules.Camps;
 
 public sealed class CampLookup(IEyeCampDbContext dbContext) : ICampLookup
 {
-    public async Task<CampWorkContext?> GetWorkContextAsync(
+    public async Task<AssignedCamp?> GetAssignedCampAsync(
         Guid campId,
         IReadOnlyCollection<Guid> userTeamIds,
         CancellationToken cancellationToken
@@ -25,7 +25,7 @@ public sealed class CampLookup(IEyeCampDbContext dbContext) : ICampLookup
                 camp => camp.Id,
                 (assignment, camp) => new { assignment, camp }
             )
-            .Select(item => new CampWorkContext(
+            .Select(item => new AssignedCamp(
                 item.camp.Id,
                 item.camp.Name,
                 item.camp.SchoolId,
@@ -37,7 +37,7 @@ public sealed class CampLookup(IEyeCampDbContext dbContext) : ICampLookup
         return row;
     }
 
-    public async Task<IReadOnlyCollection<CampWorkContext>> ListInProgressWorkContextsAsync(
+    public async Task<IReadOnlyCollection<AssignedCamp>> ListInProgressAssignedCampsAsync(
         IReadOnlyCollection<Guid> userTeamIds,
         CancellationToken cancellationToken
     ) =>
@@ -52,7 +52,7 @@ public sealed class CampLookup(IEyeCampDbContext dbContext) : ICampLookup
                 camp => camp.Id,
                 (assignment, camp) => new { assignment, camp }
             )
-            .Select(item => new CampWorkContext(
+            .Select(item => new AssignedCamp(
                 item.camp.Id,
                 item.camp.Name,
                 item.camp.SchoolId,

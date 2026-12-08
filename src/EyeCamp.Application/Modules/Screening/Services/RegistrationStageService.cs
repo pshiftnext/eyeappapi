@@ -82,7 +82,7 @@ public sealed class RegistrationStageService(
 
     private async Task EnsureCurrentWorkAsync(Visit visit, CancellationToken ct)
     {
-        var context = await camps.GetWorkContextAsync(visit.CampId, scope.TeamIds, ct);
+        var context = await camps.GetAssignedCampAsync(visit.CampId, scope.TeamIds, ct);
         if (context is null || !context.IsInProgress || context.TeamId != visit.TeamId)
             throw ScreeningExceptions.CampNotAvailable();
     }

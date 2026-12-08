@@ -7,7 +7,8 @@ public static class ScreeningServiceCollectionExtensions
 {
     public static IServiceCollection AddScreening(this IServiceCollection services)
     {
-        services.AddScoped<CampWorkService>();
+        services.AddScoped<AssignedCampService>();
+        services.AddScoped<CampStudentService>();
         services.AddScoped<StartVisitService>();
         services.AddScoped<VisitService>();
         services.AddScoped<RegistrationStageService>();

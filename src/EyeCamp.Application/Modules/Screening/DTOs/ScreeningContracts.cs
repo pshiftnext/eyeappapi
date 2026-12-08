@@ -67,7 +67,7 @@ public sealed record QueueItemResponse(
     string State
 );
 
-public sealed record CampWorkResponse(Guid CampId, string CampName, string TokenLabel);
+public sealed record AssignedCampResponse(Guid CampId, string CampName, string TokenLabel);
 
 public sealed record StudentIdentityResponse(
     StudentIdentity Identity,

@@ -20,7 +20,7 @@ public sealed class VisitService(
         CancellationToken ct
     )
     {
-        var context = await camps.GetWorkContextAsync(campId, scope.TeamIds, ct);
+        var context = await camps.GetAssignedCampAsync(campId, scope.TeamIds, ct);
         if (context is null || !context.IsInProgress)
             throw ScreeningExceptions.CampNotAvailable();
         var visits = await db
