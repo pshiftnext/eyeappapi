@@ -1,0 +1,68 @@
+using EyeCamp.Domain.Common;
+
+namespace EyeCamp.Domain.Modules.Screening;
+
+public sealed class Visit : IHasUpdatedAt
+{
+    private Visit() { }
+
+    public Visit(
+        Guid id,
+        Guid organizationId,
+        Guid campId,
+        Guid teamId,
+        Guid studentId,
+        string tokenLabel,
+        int tokenNumber,
+        int ageAtVisit,
+        string classAtVisit,
+        string? sectionAtVisit,
+        Guid userId,
+        DateTime now
+    )
+    {
+        Id = id;
+        OrganizationId = organizationId;
+        CampId = campId;
+        TeamId = teamId;
+        StudentId = studentId;
+        TokenLabel = tokenLabel;
+        TokenNumber = tokenNumber;
+        AgeAtVisit = ageAtVisit;
+        ClassAtVisit = classAtVisit;
+        SectionAtVisit = sectionAtVisit;
+        CreatedByUserId = userId;
+        CreatedAt = now;
+        UpdatedAt = now;
+        Version = 1;
+    }
+
+    public Guid Id { get; private set; }
+    public Guid OrganizationId { get; private set; }
+    public Guid CampId { get; private set; }
+    public Guid TeamId { get; private set; }
+    public Guid StudentId { get; private set; }
+    public string TokenLabel { get; private set; } = null!;
+    public int TokenNumber { get; private set; }
+    public int AgeAtVisit { get; private set; }
+    public string ClassAtVisit { get; private set; } = null!;
+    public string? SectionAtVisit { get; private set; }
+    public int CurrentStage { get; private set; } = 1;
+    public VisitStatus Status { get; private set; } = VisitStatus.InProgress;
+    public Guid CreatedByUserId { get; private set; }
+    public long Version { get; private set; }
+    public DateTime CreatedAt { get; private set; }
+    public DateTime? UpdatedAt { get; private set; }
+
+    DateTime? IHasUpdatedAt.UpdatedAt
+    {
+        get => UpdatedAt;
+        set => UpdatedAt = value;
+    }
+
+    public void AdvanceStage()
+    {
+        CurrentStage++;
+        Version++;
+    }
+}

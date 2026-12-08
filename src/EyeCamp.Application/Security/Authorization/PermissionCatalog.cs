@@ -1,5 +1,6 @@
 using EyeCamp.Application.Modules.Camps;
 using EyeCamp.Application.Modules.Schools;
+using EyeCamp.Application.Modules.Screening;
 using EyeCamp.Application.Modules.Students;
 using EyeCamp.Application.Modules.Teams;
 using EyeCamp.Application.Modules.Users;
@@ -38,5 +39,7 @@ public static class PermissionCatalog
         CampPermissions.Start,
         CampPermissions.Cancel,
         CampPermissions.ManageTeams,
+        ScreeningPermissions.Stage1Manage,
+        ScreeningPermissions.Stage1View,
     ];
 }

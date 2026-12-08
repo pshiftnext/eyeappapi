@@ -1,5 +1,6 @@
 using EyeCamp.Application.Modules.Camps;
 using EyeCamp.Application.Modules.Schools;
+using EyeCamp.Application.Modules.Screening;
 using EyeCamp.Application.Modules.Students;
 using EyeCamp.Application.Modules.Teams;
 using EyeCamp.Application.Modules.Users;
@@ -12,10 +13,14 @@ public static class RolePermissionMap
     private static readonly IReadOnlyDictionary<RoleName, string[]> PermissionsByRole =
         new Dictionary<RoleName, string[]>
         {
-            [RoleName.RegistrationOperator] = [],
-            [RoleName.VisionTechnician] = [],
-            [RoleName.Doctor] = [],
-            [RoleName.PrescriptionSpecialist] = [],
+            [RoleName.RegistrationOperator] =
+            [
+                ScreeningPermissions.Stage1Manage,
+                ScreeningPermissions.Stage1View,
+            ],
+            [RoleName.VisionTechnician] = [ScreeningPermissions.Stage1View],
+            [RoleName.Doctor] = [ScreeningPermissions.Stage1View],
+            [RoleName.PrescriptionSpecialist] = [ScreeningPermissions.Stage1View],
             [RoleName.TeamAdministrator] = [TeamPermissions.ManageMembers],
             [RoleName.OrganizationAdministrator] =
             [

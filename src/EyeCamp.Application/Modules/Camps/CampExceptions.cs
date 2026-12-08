@@ -31,6 +31,12 @@ internal static class CampExceptions
     public static BusinessConflictException TeamAlreadyAssigned() =>
         new("camp.team_already_assigned", "The team is already assigned to this camp.");
 
+    public static BusinessConflictException TokenLabelUnavailable() =>
+        new(
+            "camp.token_label_unavailable",
+            "A token label is temporarily unavailable. Please retry."
+        );
+
     public static BusinessNotFoundException AssignmentNotFound() =>
         new("camp.assignment_not_found", "The camp assignment was not found.");
 

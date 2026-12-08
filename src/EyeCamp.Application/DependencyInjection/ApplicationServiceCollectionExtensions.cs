@@ -1,6 +1,7 @@
 using EyeCamp.Application.Modules.Camps.DependencyInjection;
 using EyeCamp.Application.Modules.Organizations.DependencyInjection;
 using EyeCamp.Application.Modules.Schools.DependencyInjection;
+using EyeCamp.Application.Modules.Screening.DependencyInjection;
 using EyeCamp.Application.Modules.Students.DependencyInjection;
 using EyeCamp.Application.Modules.Teams.DependencyInjection;
 using EyeCamp.Application.Modules.Users.DependencyInjection;
@@ -23,6 +24,7 @@ public static class ApplicationServiceCollectionExtensions
         services.AddSchools();
         services.AddStudents();
         services.AddCamps();
+        services.AddScreening();
 
         return services;
     }

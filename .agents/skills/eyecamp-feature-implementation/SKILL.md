@@ -84,7 +84,7 @@ Do not build speculative frameworks. Generic, obviously non-business helpers sti
 ## Clean code rules
 
 - **Names reveal intent.** Use full words and no abbreviations. Avoid vague names such as `Helper`, `Manager`, `Data`, `Info`, `Util`, and `Process`. Name booleans as questions (`IsActive`, `HasAccess`).
-- **Small focused methods.** Each method does one thing at one level of abstraction. Aim for roughly 20 lines or fewer, as guidance rather than a hard limit. Extract a well-named method when a block needs a comment to explain it.
+- **Small focused methods.** Each method does one thing at one level of abstraction. Aim for roughly 20 lines or fewer. Extract a well-named method when a block needs a comment to explain it.
 - **Few parameters.** Prefer 3 or fewer. Group related values into a request or options object. Do not use boolean flag parameters; split into two methods instead.
 - **Guard clauses.** Use early returns and guard clauses instead of deep nesting (no more than 2 levels).
 - **No duplication (DRY).** Search for existing logic before writing new logic. Extract repeated logic into one place.
@@ -95,7 +95,7 @@ Do not build speculative frameworks. Generic, obviously non-business helpers sti
 - **Limit coupling.** Avoid long call chains through other objects' internals (Law of Demeter).
 - **Boy Scout rule.** Leave the code you touch a little cleaner than you found it, but keep unrelated refactors out of feature work.
 
-Apply these with judgment. Do not split code into unreadable fragments just to satisfy a number.
+Apply these with judgment. Do not split code into unreadable fragments just to satisfy a number. Methods should not be too long or too short.
 
 ## Apply SOLID with judgment
 

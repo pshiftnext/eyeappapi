@@ -13,6 +13,7 @@ internal sealed class CampTeamConfiguration : IEntityTypeConfiguration<CampTeam>
         builder.HasKey(item => item.Id);
         builder.Property(item => item.CampId).IsRequired();
         builder.Property(item => item.TeamId).IsRequired();
+        builder.Property(item => item.TokenLabel).HasMaxLength(5).IsRequired();
         builder.Property(item => item.AssignedAt).IsRequired();
         builder.Property(item => item.UnassignedAt);
         builder
@@ -27,5 +28,10 @@ internal sealed class CampTeamConfiguration : IEntityTypeConfiguration<CampTeam>
             .HasFilter("[UnassignedAt] IS NULL")
             .HasDatabaseName(CampTeamConstraintNames.ActiveAssignmentUniqueIndex);
         builder.HasIndex(item => item.TeamId);
+        builder
+            .HasIndex(item => new { item.CampId, item.TokenLabel })
+            .IsUnique()
+            .HasFilter("[UnassignedAt] IS NULL")
+            .HasDatabaseName(CampTeamConstraintNames.ActiveTokenLabelUniqueIndex);
     }
 }

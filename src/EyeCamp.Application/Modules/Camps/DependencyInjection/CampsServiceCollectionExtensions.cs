@@ -10,6 +10,7 @@ public static class CampsServiceCollectionExtensions
     {
         services.AddScoped<CampService>();
         services.AddScoped<CampTeamService>();
+        services.AddScoped<ICampLookup, CampLookup>();
         services.AddScoped<Teams.ITeamChangeGuard, CampTeamChangeGuard>();
         return services;
     }

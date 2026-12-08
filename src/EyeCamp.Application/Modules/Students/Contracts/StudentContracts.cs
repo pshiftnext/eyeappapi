@@ -50,3 +50,28 @@ public sealed record StudentSaveResponse(
     StudentResponse Student,
     IReadOnlyList<StudentSummaryResponse> PossibleDuplicates
 );
+
+
+public sealed record StudentIdentity(
+    Guid Id,
+    Guid SchoolId,
+    string FullName,
+    string Class,
+    string? Section,
+    string? RollNumber,
+    string? SchoolStudentId,
+    bool IsActive
+);
+public sealed record NewStudentIdentity(
+    string FullName,
+    string Class,
+    string? Section,
+    string? RollNumber,
+    string? SchoolStudentId
+);
+
+
+public sealed record StudentRegistrationResult(
+    StudentIdentity Student,
+    IReadOnlyCollection<StudentIdentity> PossibleDuplicates
+);

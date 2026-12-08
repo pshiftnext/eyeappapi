@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using EyeCamp.Application.Common;
 using EyeCamp.Application.Exceptions;
 using EyeCamp.Application.Modules.Teams.Scope;
 using EyeCamp.Application.Persistence;
@@ -6,6 +7,7 @@ using EyeCamp.Domain.Common;
 using EyeCamp.Domain.Modules.Camps;
 using EyeCamp.Domain.Modules.Organizations;
 using EyeCamp.Domain.Modules.Schools;
+using EyeCamp.Domain.Modules.Screening;
 using EyeCamp.Domain.Modules.Students;
 using EyeCamp.Domain.Modules.Teams;
 using EyeCamp.Domain.Modules.Users;
@@ -42,6 +44,9 @@ public sealed class EyeCampDbContext(
     public DbSet<StudentImport> StudentImports => Set<StudentImport>();
 
     public DbSet<StudentImportRow> StudentImportRows => Set<StudentImportRow>();
+    public DbSet<Visit> Visits => Set<Visit>();
+    public DbSet<VisitStage> VisitStages => Set<VisitStage>();
+    public DbSet<VisitEvent> VisitEvents => Set<VisitEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -69,6 +74,10 @@ public sealed class EyeCampDbContext(
             when (TryGetUniqueConstraintViolation(exception, out var constraintName))
         {
             throw new UniqueConstraintViolationException(constraintName!, exception);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw PersistenceExceptions.VersionConflict();
         }
     }
 
@@ -117,5 +126,15 @@ public sealed class EyeCampDbContext(
             .HasQueryFilter("TeamScope", membership =>
                 CanAccessAllTeams || CurrentTeamIds.Contains(membership.TeamId)
             );
+        // Screening records never grant unrestricted access, even to all-team users.
+        modelBuilder
+            .Entity<Visit>()
+            .HasQueryFilter("TeamScope", visit => CurrentTeamIds.Contains(visit.TeamId));
+        modelBuilder
+            .Entity<VisitStage>()
+            .HasQueryFilter("TeamScope", stage => CurrentTeamIds.Contains(stage.TeamId));
+        modelBuilder
+            .Entity<VisitEvent>()
+            .HasQueryFilter("TeamScope", item => CurrentTeamIds.Contains(item.TeamId));
     }
 }

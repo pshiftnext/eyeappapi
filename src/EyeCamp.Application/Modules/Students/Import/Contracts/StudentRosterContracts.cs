@@ -8,6 +8,7 @@ public sealed record RosterRow(
     string? Section,
     string? RollNumber
 );
+
 public sealed record RosterReadResult(
     bool IsValid,
     string? FailureCode,

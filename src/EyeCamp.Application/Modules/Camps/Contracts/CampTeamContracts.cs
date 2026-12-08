@@ -7,5 +7,6 @@ public sealed record CampTeamResponse(
     string TeamName,
     bool IsActive,
     DateTime AssignedAt,
+    string TokenLabel,
     int MemberCount
 );
