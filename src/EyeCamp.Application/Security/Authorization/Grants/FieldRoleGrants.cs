@@ -8,11 +8,11 @@ internal static class FieldRoleGrants
     [ScreeningPermissions.ManageStage(1), .. ScreeningPermissions.ViewUpToStage(1)];
 
     public static IReadOnlyCollection<string> VisionTechnician { get; } =
-    [.. ScreeningPermissions.ViewUpToStage(1)];
+    [ScreeningPermissions.ManageStage(2), .. ScreeningPermissions.ViewUpToStage(2)];
 
     public static IReadOnlyCollection<string> Doctor { get; } =
-    [.. ScreeningPermissions.ViewUpToStage(1)];
+    [.. ScreeningPermissions.ViewUpToStage(2)];
 
     public static IReadOnlyCollection<string> PrescriptionSpecialist { get; } =
-    [.. ScreeningPermissions.ViewUpToStage(1)];
+    [.. ScreeningPermissions.ViewUpToStage(2)];
 }

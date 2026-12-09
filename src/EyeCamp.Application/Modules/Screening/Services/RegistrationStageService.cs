@@ -26,9 +26,9 @@ public sealed class RegistrationStageService(
         CancellationToken ct
     )
     {
-        var (visit, stage) = await FindAsync(id, ct);
-        await EnsureCurrentWorkAsync(visit, ct);
-        EnsureEditable(visit.CurrentStage, stage.Status, stage.Version, request.Version);
+        var (visit, stage) = await VisitStageAccess.LoadAsync(db, id, 1, ct);
+        await VisitStageAccess.EnsureCampAvailableAsync(visit, camps, scope, ct);
+        VisitStageAccess.EnsureEditable(visit, stage, 1, request.Version);
         stage.Save(StageDataSerializer.Serialize(request.Data), user.UserId, DateTime.UtcNow);
         await db.SaveChangesAsync(ct);
         return new(1, "draft", request.Data, stage.SchemaVersion, stage.Version);
@@ -40,13 +40,17 @@ public sealed class RegistrationStageService(
         CancellationToken ct
     )
     {
-        var (visit, stage) = await FindAsync(id, ct);
-        await EnsureCurrentWorkAsync(visit, ct);
-        EnsureEditable(visit.CurrentStage, stage.Status, stage.Version, request.Version);
+        var (visit, stage) = await VisitStageAccess.LoadAsync(db, id, 1, ct);
+        await VisitStageAccess.EnsureCampAvailableAsync(visit, camps, scope, ct);
+        VisitStageAccess.EnsureEditable(visit, stage, 1, request.Version);
         await ValidateForSubmitAsync(stage.Data, ct);
         var now = DateTime.UtcNow;
         stage.Submit(user.UserId, now);
         visit.AdvanceStage();
+        if (!await db.VisitStages.AnyAsync(item => item.VisitId == visit.Id && item.Stage == 2, ct))
+            db.VisitStages.Add(
+                new VisitStage(Guid.CreateVersion7(), visit.Id, visit.CampId, visit.TeamId, 2, now)
+            );
         db.VisitEvents.Add(
             new VisitEvent(
                 Guid.CreateVersion7(),
@@ -69,24 +73,6 @@ public sealed class RegistrationStageService(
         );
     }
 
-    private async Task<(Visit Visit, VisitStage Stage)> FindAsync(Guid id, CancellationToken ct)
-    {
-        var visit = await db.Visits.FirstOrDefaultAsync(item => item.Id == id, ct)
-            ?? throw ScreeningExceptions.VisitNotFound();
-        var stage = await db.VisitStages.FirstOrDefaultAsync(
-            item => item.VisitId == id && item.Stage == 1,
-            ct
-        ) ?? throw ScreeningExceptions.VisitNotFound();
-        return (visit, stage);
-    }
-
-    private async Task EnsureCurrentWorkAsync(Visit visit, CancellationToken ct)
-    {
-        var context = await camps.GetAssignedCampAsync(visit.CampId, scope.TeamIds, ct);
-        if (context is null || !context.IsInProgress || context.TeamId != visit.TeamId)
-            throw ScreeningExceptions.CampNotAvailable();
-    }
-
     private async Task ValidateForSubmitAsync(string? data, CancellationToken ct)
     {
         var registration = StageDataSerializer.Deserialize(data);
@@ -95,20 +81,5 @@ public sealed class RegistrationStageService(
         var errors = draft.Errors.Concat(submit.Errors).ToArray();
         if (errors.Length > 0)
             throw new ValidationException(errors);
-    }
-
-    private static void EnsureEditable(
-        int currentStage,
-        ScreeningStageStatus status,
-        long currentVersion,
-        long requestVersion
-    )
-    {
-        if (currentStage != 1)
-            throw ScreeningExceptions.StageNotCurrent();
-        if (status == ScreeningStageStatus.Submitted)
-            throw ScreeningExceptions.StageSubmitted();
-        if (currentVersion != requestVersion)
-            throw ScreeningExceptions.VersionConflict();
     }
 }

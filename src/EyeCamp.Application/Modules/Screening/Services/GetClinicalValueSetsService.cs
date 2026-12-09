@@ -11,7 +11,19 @@ public sealed class GetClinicalValueSetsService
                 ChiefComplaintValueSet.Values,
                 EyeSideValueSet.Values,
                 ScreeningLimits.MinimumAge,
-                ScreeningLimits.MaximumAge
+                ScreeningLimits.MaximumAge,
+                AssessmentValueSets.Statuses,
+                AssessmentValueSets.VisualAcuity,
+                AssessmentValueSets.NearVision,
+                AssessmentValueSets.ExistingRxPresence,
+                CoverTestValueSets.Status,
+                CoverTestValueSets.Results,
+                CoverTestValueSets.Eyes,
+                CoverTestValueSets.Corrections,
+                CoverTestValueSets.Units,
+                MotilityAndIopValueSets.MotilityStatus,
+                MotilityAndIopValueSets.MotilityPattern,
+                MotilityAndIopValueSets.IopMethods
             )
         );
 }

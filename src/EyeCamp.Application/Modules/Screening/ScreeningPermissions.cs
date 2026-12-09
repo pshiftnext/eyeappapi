@@ -4,11 +4,18 @@ public static class ScreeningPermissions
 {
     public const string Stage1Manage = "screening.stage1.manage";
     public const string Stage1View = "screening.stage1.view";
+    public const string Stage2Manage = "screening.stage2.manage";
+    public const string Stage2View = "screening.stage2.view";
 
-    private static readonly IReadOnlyList<string> StageManagePermissions = [Stage1Manage];
-    private static readonly IReadOnlyList<string> StageViewPermissions = [Stage1View];
+    private static readonly IReadOnlyList<string> StageManagePermissions =
+    [
+        Stage1Manage,
+        Stage2Manage,
+    ];
+    private static readonly IReadOnlyList<string> StageViewPermissions = [Stage1View, Stage2View];
 
-    public static IReadOnlyList<string> All { get; } = [Stage1Manage, Stage1View];
+    public static IReadOnlyList<string> All { get; } =
+    [Stage1Manage, Stage1View, Stage2Manage, Stage2View];
 
     public static string ManageStage(int stage) => GetPermission(StageManagePermissions, stage);
 

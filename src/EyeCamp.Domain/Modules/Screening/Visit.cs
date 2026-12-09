@@ -65,4 +65,6 @@ public sealed class Visit : IHasUpdatedAt
         CurrentStage++;
         Version++;
     }
+
+    public void AdvanceVersion() => Version++;
 }

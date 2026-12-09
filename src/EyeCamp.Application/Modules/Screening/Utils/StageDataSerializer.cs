@@ -18,4 +18,9 @@ internal static class StageDataSerializer
         data is null
             ? new()
             : JsonSerializer.Deserialize<RegistrationStageData>(data, Options) ?? new();
+
+    public static string Serialize<T>(T data) => JsonSerializer.Serialize(data, Options);
+
+    public static T? Deserialize<T>(string? data) =>
+        data is null ? default : JsonSerializer.Deserialize<T>(data, Options);
 }

@@ -7,7 +7,8 @@
 - Non-business helpers go in the layer's `Common` folder. Search it before writing any helper.
 - Keep methods focused (usually about 25 lines or fewer), nesting at two levels or less, and parameters at three or fewer. Explain justified exceptions; do not fragment code just to meet a number.
 - Follow established code conventions where they reflect an explicit current decision; report existing drift rather than treating every current implementation detail as an intentional standard.
-- Related request/response records may be grouped in a feature-local `*Contracts.cs` file. Keep unrelated types separate; exceptions/options and interfaces stay in their own files.
+- Small related types (records, constants, value-set classes, and options records) may share a group-named file; do not create a file for a 3–4 line type. Complementary services may share a common service if they are not too big in each. Keep exceptions, options classes, DTOs, and interfaces in their own contract files, separate from consuming services. Namespaces match folders and visibility follows the layer rules.
+- Keep public methods around 25 lines or fewer. `ExecuteAsync` should read as named workflow steps; use focused private or internal static methods, guard clauses, no more than two nesting levels, at most four parameters, and no boolean flag parameters. Reuse one eye-level validator with a field path prefix; share assessment-status and refraction rules. Each validator method checks one rule group, while validator classes compose those groups.
 - After editing C#, run CSharpier on the changed files, then `dotnet build`.
 - Never create migrations and never run or write tests unless the task explicitly asks.
 - Before finishing, review your own diff against the skill's self-review checklist and fix what fails.
