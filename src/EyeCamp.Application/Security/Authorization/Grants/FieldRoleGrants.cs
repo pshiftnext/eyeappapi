@@ -1,0 +1,18 @@
+using EyeCamp.Application.Modules.Screening;
+
+namespace EyeCamp.Application.Security.Authorization.Grants;
+
+internal static class FieldRoleGrants
+{
+    public static IReadOnlyCollection<string> RegistrationOperator { get; } =
+    [ScreeningPermissions.ManageStage(1), .. ScreeningPermissions.ViewUpToStage(1)];
+
+    public static IReadOnlyCollection<string> VisionTechnician { get; } =
+    [.. ScreeningPermissions.ViewUpToStage(1)];
+
+    public static IReadOnlyCollection<string> Doctor { get; } =
+    [.. ScreeningPermissions.ViewUpToStage(1)];
+
+    public static IReadOnlyCollection<string> PrescriptionSpecialist { get; } =
+    [.. ScreeningPermissions.ViewUpToStage(1)];
+}

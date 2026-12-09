@@ -39,6 +39,7 @@
 - Teams defines ITeamChangeGuard; Camps implements it. Teams must never reference Camps.
 - Camp assignment records (CampTeam) are deliberately not team-filtered.
 - Visits, stage records and events use team filters without the CanAccessAllTeams bypass; patient records never grant unrestricted access automatically.
-- Role names appear only in RolePermissionMap and CampStaffingPolicy. Screening code checks permissions.
+- Role names appear only in RolePermissionMap, Security/Authorization/Grants and CampStaffingPolicy. Screening code checks permissions.
+- A new permission is added to its module's `All`; the catalog concatenates module lists.
 - Visit snapshot fields (AgeAtVisit, ClassAtVisit, SectionAtVisit) are entered at registration and never read back from the student record.
 - Token labels are assigned only by Camps when a team is assigned to a camp, never edited, and copied onto the visit at creation.

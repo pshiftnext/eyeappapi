@@ -4,78 +4,31 @@ using EyeCamp.Application.Modules.Screening;
 using EyeCamp.Application.Modules.Students;
 using EyeCamp.Application.Modules.Teams;
 using EyeCamp.Application.Modules.Users;
+using EyeCamp.Application.Security.Authorization.Grants;
 using EyeCamp.Domain.Modules.Users;
 
 namespace EyeCamp.Application.Security.Authorization;
 
 public static class RolePermissionMap
 {
-    private static readonly IReadOnlyDictionary<RoleName, string[]> PermissionsByRole =
-        new Dictionary<RoleName, string[]>
-        {
-            [RoleName.RegistrationOperator] =
-            [
-                ScreeningPermissions.Stage1Manage,
-                ScreeningPermissions.Stage1View,
-            ],
-            [RoleName.VisionTechnician] = [ScreeningPermissions.Stage1View],
-            [RoleName.Doctor] = [ScreeningPermissions.Stage1View],
-            [RoleName.PrescriptionSpecialist] = [ScreeningPermissions.Stage1View],
-            [RoleName.TeamAdministrator] = [TeamPermissions.ManageMembers],
-            [RoleName.OrganizationAdministrator] =
-            [
-                UserPermissions.View,
-                UserPermissions.Create,
-                UserPermissions.Edit,
-                UserPermissions.Deactivate,
-                UserPermissions.ChangeRole,
-                TeamPermissions.View,
-                TeamPermissions.Create,
-                TeamPermissions.Edit,
-                TeamPermissions.Deactivate,
-                TeamPermissions.ViewMembers,
-                TeamPermissions.ManageMembers,
-                TeamPermissions.AccessAllTeams,
-                SchoolPermissions.View,
-                SchoolPermissions.Create,
-                SchoolPermissions.Edit,
-                SchoolPermissions.Archive,
-                StudentPermissions.View,
-                StudentPermissions.Create,
-                StudentPermissions.Edit,
-                StudentPermissions.Archive,
-                StudentPermissions.Import,
-                CampPermissions.View,
-                CampPermissions.Create,
-                CampPermissions.Edit,
-                CampPermissions.Start,
-                CampPermissions.Cancel,
-                CampPermissions.ManageTeams,
-            ],
-            [RoleName.CampCoordinator] =
-            [
-                TeamPermissions.View,
-                TeamPermissions.ViewMembers,
-                TeamPermissions.AccessAllTeams,
-                SchoolPermissions.View,
-                StudentPermissions.View,
-                StudentPermissions.Create,
-                StudentPermissions.Edit,
-                StudentPermissions.Archive,
-                StudentPermissions.Import,
-                CampPermissions.View,
-                CampPermissions.Create,
-                CampPermissions.Edit,
-                CampPermissions.Start,
-                CampPermissions.Cancel,
-                CampPermissions.ManageTeams,
-            ],
-            [RoleName.ClinicalSupervisor] = [],
-            [RoleName.ReportingUser] = [],
-            [RoleName.Auditor] = [],
-            [RoleName.ReferralCoordinator] = [],
-            [RoleName.SpectacleDistributionCoordinator] = [],
-        };
+    private static readonly IReadOnlyDictionary<
+        RoleName,
+        IReadOnlyCollection<string>
+    > PermissionsByRole = new Dictionary<RoleName, IReadOnlyCollection<string>>
+    {
+        [RoleName.RegistrationOperator] = FieldRoleGrants.RegistrationOperator,
+        [RoleName.VisionTechnician] = FieldRoleGrants.VisionTechnician,
+        [RoleName.Doctor] = FieldRoleGrants.Doctor,
+        [RoleName.PrescriptionSpecialist] = FieldRoleGrants.PrescriptionSpecialist,
+        [RoleName.TeamAdministrator] = [TeamPermissions.ManageMembers],
+        [RoleName.OrganizationAdministrator] = OrganizationAdministratorGrants.Permissions,
+        [RoleName.CampCoordinator] = CampCoordinatorGrants.Permissions,
+        [RoleName.ClinicalSupervisor] = [],
+        [RoleName.ReportingUser] = [],
+        [RoleName.Auditor] = [],
+        [RoleName.ReferralCoordinator] = [],
+        [RoleName.SpectacleDistributionCoordinator] = [],
+    };
 
     static RolePermissionMap()
     {
@@ -108,6 +61,14 @@ public static class RolePermissionMap
             throw new InvalidOperationException(
                 $"Role permission map contains uncatalogued permissions: {string.Join(", ", unknownPermissions)}."
             );
+        }
+
+        var ungrantedPermissions = PermissionCatalog
+            .All.Except(PermissionsByRole.Values.SelectMany(permissions => permissions))
+            .ToArray();
+        if (ungrantedPermissions.Length > 0)
+        {
+            throw new InvalidOperationException(string.Join(", ", ungrantedPermissions));
         }
     }
 

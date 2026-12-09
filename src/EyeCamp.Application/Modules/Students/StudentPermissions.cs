@@ -7,4 +7,6 @@ public static class StudentPermissions
     public const string Edit = "students.edit";
     public const string Archive = "students.archive";
     public const string Import = "students.import";
+
+    public static IReadOnlyList<string> All { get; } = [View, Create, Edit, Archive, Import];
 }

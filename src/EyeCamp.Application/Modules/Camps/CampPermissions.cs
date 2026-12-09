@@ -8,4 +8,7 @@ public static class CampPermissions
     public const string Start = "camps.start";
     public const string Cancel = "camps.cancel";
     public const string ManageTeams = "camps.manage-teams";
+
+    public static IReadOnlyList<string> All { get; } =
+    [View, Create, Edit, Start, Cancel, ManageTeams];
 }
