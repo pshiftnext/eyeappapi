@@ -1,4 +1,5 @@
 using EyeCamp.Application.Modules.Camps;
+using EyeCamp.Application.Modules.Screening.Codes;
 using EyeCamp.Application.Modules.Screening.DTOs;
 using EyeCamp.Application.Modules.Screening.Utils;
 using EyeCamp.Application.Modules.Screening.Validators;
@@ -31,7 +32,13 @@ public sealed class RegistrationStageService(
         VisitStageAccess.EnsureEditable(visit, stage, 1, request.Version);
         stage.Save(StageDataSerializer.Serialize(request.Data), user.UserId, DateTime.UtcNow);
         await db.SaveChangesAsync(ct);
-        return new(1, "draft", request.Data, stage.SchemaVersion, stage.Version);
+        return new(
+            1,
+            StageStatusCodes.Map(stage.Status),
+            request.Data,
+            stage.SchemaVersion,
+            stage.Version
+        );
     }
 
     public async Task<VisitStageResponse> SubmitAsync(
@@ -66,7 +73,7 @@ public sealed class RegistrationStageService(
         await db.SaveChangesAsync(ct);
         return new(
             1,
-            "submitted",
+            StageStatusCodes.Map(stage.Status),
             StageDataSerializer.Deserialize(stage.Data),
             stage.SchemaVersion,
             stage.Version

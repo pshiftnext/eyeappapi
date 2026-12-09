@@ -1,4 +1,5 @@
 using EyeCamp.Application.Modules.Camps;
+using EyeCamp.Application.Modules.Screening.Codes;
 using EyeCamp.Application.Modules.Screening.Contracts;
 using EyeCamp.Application.Modules.Screening.Utils;
 using EyeCamp.Application.Modules.Students;
@@ -47,7 +48,7 @@ public sealed class GetVisionQueueService(
                 x.AgeAtVisit,
                 x.ClassAtVisit,
                 x.SectionAtVisit,
-                stages[x.Id].Data is null ? "waiting" : "in_progress"
+                QueueStateCodes.FromData(stages[x.Id].Data)
             ))
             .ToArray();
     }

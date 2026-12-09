@@ -1,4 +1,5 @@
 using EyeCamp.Application.Modules.Camps;
+using EyeCamp.Application.Modules.Screening.Codes;
 using EyeCamp.Application.Modules.Screening.Contracts;
 using EyeCamp.Application.Modules.Screening.OptometryStage;
 using EyeCamp.Application.Modules.Screening.Services;
@@ -35,7 +36,13 @@ public sealed class OptometryStageService(
         stage.Save(StageDataSerializer.Serialize(request.Data), user.UserId, DateTime.UtcNow);
         visit.AdvanceVersion();
         await db.SaveChangesAsync(ct);
-        return new(2, "draft", request.Data, stage.SchemaVersion, stage.Version);
+        return new(
+            2,
+            StageStatusCodes.Map(stage.Status),
+            request.Data,
+            stage.SchemaVersion,
+            stage.Version
+        );
     }
 
     public async Task<OptometryStageResponse> SubmitAsync(
@@ -70,6 +77,6 @@ public sealed class OptometryStageService(
             )
         );
         await db.SaveChangesAsync(ct);
-        return new(2, "submitted", data, stage.SchemaVersion, stage.Version);
+        return new(2, StageStatusCodes.Map(stage.Status), data, stage.SchemaVersion, stage.Version);
     }
 }

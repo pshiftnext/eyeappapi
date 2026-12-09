@@ -1,5 +1,6 @@
 using EyeCamp.Application.Exceptions;
 using EyeCamp.Application.Modules.Camps;
+using EyeCamp.Application.Modules.Screening.Codes;
 using EyeCamp.Application.Modules.Screening.DTOs;
 using EyeCamp.Application.Modules.Screening.Utils;
 using EyeCamp.Application.Modules.Students;
@@ -120,7 +121,7 @@ public sealed class StartVisitService(
             visit.ClassAtVisit,
             visit.SectionAtVisit,
             visit.CurrentStage,
-            "in_progress",
+            VisitStatusCodes.Map(visit.Status),
             visit.Version
         );
 }
