@@ -1,8 +1,8 @@
 using EyeCamp.API.Security.Authorization;
 using EyeCamp.Application.Modules.Screening;
 using EyeCamp.Application.Modules.Screening.Contracts;
-using EyeCamp.Application.Modules.Screening.ExaminationServices;
 using EyeCamp.Application.Modules.Screening.Services;
+using EyeCamp.Application.Modules.Screening.Services.ExaminationStage;
 using Microsoft.AspNetCore.Mvc;
 
 namespace EyeCamp.API.Modules.Screening.Controllers;
@@ -14,7 +14,7 @@ public sealed class ExaminationController : ControllerBase
     [HttpGet("camps/{campId:guid}/doctor-queue"), HasPermission(ScreeningPermissions.Stage3Manage)]
     public async Task<ActionResult<IReadOnlyCollection<DoctorQueueItemResponse>>> Queue(
         Guid campId,
-        [FromServices] GetDoctorQueueService service,
+        [FromServices] ExaminationQueueService service,
         CancellationToken ct
     ) => Ok(await service.ExecuteAsync(campId, ct));
 

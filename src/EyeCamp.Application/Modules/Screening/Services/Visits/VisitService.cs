@@ -1,6 +1,7 @@
 using EyeCamp.Application.Modules.Camps;
 using EyeCamp.Application.Modules.Screening.Codes;
 using EyeCamp.Application.Modules.Screening.DTOs;
+using EyeCamp.Application.Modules.Screening.Services.Workflow;
 using EyeCamp.Application.Modules.Screening.Utils;
 using EyeCamp.Application.Modules.Students;
 using EyeCamp.Application.Modules.Students.Contracts;
@@ -10,7 +11,7 @@ using EyeCamp.Application.Security;
 using EyeCamp.Domain.Modules.Screening;
 using Microsoft.EntityFrameworkCore;
 
-namespace EyeCamp.Application.Modules.Screening.Services;
+namespace EyeCamp.Application.Modules.Screening.Services.Visits;
 
 public sealed class VisitService(
     IEyeCampDbContext db,

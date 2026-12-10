@@ -2,7 +2,7 @@ using EyeCamp.Application.Modules.Camps;
 using EyeCamp.Application.Modules.Screening.DTOs;
 using EyeCamp.Application.Modules.Teams.Scope;
 
-namespace EyeCamp.Application.Modules.Screening.Services;
+namespace EyeCamp.Application.Modules.Screening.Services.Camp;
 
 public sealed class AssignedCampService(ICampLookup camps, ITeamScope scope)
 {

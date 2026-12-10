@@ -7,9 +7,9 @@ using EyeCamp.Application.Modules.Teams.Scope;
 using EyeCamp.Application.Persistence;
 using Microsoft.EntityFrameworkCore;
 
-namespace EyeCamp.Application.Modules.Screening.Services;
+namespace EyeCamp.Application.Modules.Screening.Services.ExaminationStage;
 
-public sealed class GetDoctorQueueService(
+public sealed class ExaminationQueueService(
     IEyeCampDbContext db,
     ICampLookup camps,
     IStudentDirectory students,

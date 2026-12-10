@@ -4,6 +4,7 @@ using EyeCamp.Application.Modules.Screening.Codes;
 using EyeCamp.Application.Modules.Screening.Contracts;
 using EyeCamp.Application.Modules.Screening.ExaminationStage;
 using EyeCamp.Application.Modules.Screening.Services;
+using EyeCamp.Application.Modules.Screening.Services.Workflow;
 using EyeCamp.Application.Modules.Screening.Utils;
 using EyeCamp.Application.Modules.Screening.Validation;
 using EyeCamp.Application.Modules.Teams.Scope;
@@ -13,7 +14,7 @@ using EyeCamp.Domain.Modules.Screening;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
-namespace EyeCamp.Application.Modules.Screening.ExaminationServices;
+namespace EyeCamp.Application.Modules.Screening.Services.ExaminationStage;
 
 public sealed class ExaminationStageService(
     IEyeCampDbContext db,

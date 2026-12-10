@@ -1,7 +1,8 @@
 using EyeCamp.Application.Modules.Screening.Codes;
+using EyeCamp.Application.Modules.Screening.Services.Workflow;
 using EyeCamp.Domain.Modules.Screening;
 
-namespace EyeCamp.Application.Modules.Screening.Services;
+namespace EyeCamp.Application.Modules.Screening.Services.Workflow;
 
 internal static class StageVisibility
 {

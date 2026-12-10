@@ -1,6 +1,7 @@
 using EyeCamp.Application.Modules.Camps;
 using EyeCamp.Application.Modules.Screening.Codes;
 using EyeCamp.Application.Modules.Screening.DTOs;
+using EyeCamp.Application.Modules.Screening.Services.Workflow;
 using EyeCamp.Application.Modules.Screening.Utils;
 using EyeCamp.Application.Modules.Screening.Validators;
 using EyeCamp.Application.Modules.Teams.Scope;
@@ -10,7 +11,7 @@ using EyeCamp.Domain.Modules.Screening;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
-namespace EyeCamp.Application.Modules.Screening.Services;
+namespace EyeCamp.Application.Modules.Screening.Services.Registration;
 
 public sealed class RegistrationStageService(
     IEyeCampDbContext db,

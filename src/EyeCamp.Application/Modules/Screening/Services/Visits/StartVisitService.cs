@@ -11,7 +11,7 @@ using EyeCamp.Domain.Modules.Screening;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
-namespace EyeCamp.Application.Modules.Screening.Services;
+namespace EyeCamp.Application.Modules.Screening.Services.Visits;
 
 public sealed class StartVisitService(
     IEyeCampDbContext db,

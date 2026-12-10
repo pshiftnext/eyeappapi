@@ -2,6 +2,10 @@ using EyeCamp.API.Security.Authorization;
 using EyeCamp.Application.Modules.Screening;
 using EyeCamp.Application.Modules.Screening.DTOs;
 using EyeCamp.Application.Modules.Screening.Services;
+using EyeCamp.Application.Modules.Screening.Services.Camp;
+using EyeCamp.Application.Modules.Screening.Services.ClinicalValueSets;
+using EyeCamp.Application.Modules.Screening.Services.Registration;
+using EyeCamp.Application.Modules.Screening.Services.Visits;
 using EyeCamp.Application.Modules.Students.Contracts;
 using Microsoft.AspNetCore.Mvc;
 

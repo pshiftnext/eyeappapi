@@ -1,6 +1,10 @@
-using EyeCamp.Application.Modules.Screening.ExaminationServices;
-using EyeCamp.Application.Modules.Screening.OptometryServices;
 using EyeCamp.Application.Modules.Screening.Services;
+using EyeCamp.Application.Modules.Screening.Services.Camp;
+using EyeCamp.Application.Modules.Screening.Services.ClinicalValueSets;
+using EyeCamp.Application.Modules.Screening.Services.ExaminationStage;
+using EyeCamp.Application.Modules.Screening.Services.OptometryStage;
+using EyeCamp.Application.Modules.Screening.Services.Registration;
+using EyeCamp.Application.Modules.Screening.Services.Visits;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EyeCamp.Application.Modules.Screening.DependencyInjection;
@@ -16,10 +20,9 @@ public static class ScreeningServiceCollectionExtensions
         services.AddScoped<RegistrationStageService>();
         services.AddScoped<GetClinicalValueSetsService>();
         services.AddScoped<OptometryStageService>();
-        services.AddScoped<GetOptometryStageService>();
-        services.AddScoped<GetVisionQueueService>();
-        services.AddScoped<GetDoctorQueueService>();
+        services.AddScoped<OptometryQueueService>();
         services.AddScoped<ExaminationStageService>();
+        services.AddScoped<ExaminationQueueService>();
         return services;
     }
 }

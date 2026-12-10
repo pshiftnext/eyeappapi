@@ -4,7 +4,7 @@ using EyeCamp.Application.Modules.Students;
 using EyeCamp.Application.Modules.Students.Contracts;
 using EyeCamp.Application.Modules.Teams.Scope;
 
-namespace EyeCamp.Application.Modules.Screening.Services;
+namespace EyeCamp.Application.Modules.Screening.Services.Camp;
 
 public sealed class CampStudentService(
     ICampLookup camps,

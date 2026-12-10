@@ -1,8 +1,9 @@
+using EyeCamp.Application.Modules.Screening.Services.Workflow;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Domain.Modules.Screening;
 using Microsoft.EntityFrameworkCore;
 
-namespace EyeCamp.Application.Modules.Screening.Services;
+namespace EyeCamp.Application.Modules.Screening.Services.Workflow;
 
 internal static class StageSequence
 {
