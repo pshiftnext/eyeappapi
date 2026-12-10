@@ -74,25 +74,6 @@ public sealed record StudentIdentityResponse(
     IReadOnlyCollection<StudentIdentity> PossibleDuplicates
 );
 
-public sealed record ClinicalValueSetsResponse(
-    IReadOnlyCollection<ChiefComplaintValue> ChiefComplaints,
-    IReadOnlyCollection<EyeSideValue> EyeSides,
-    int MinimumAge,
-    int MaximumAge,
-    IReadOnlyCollection<AssessmentOption> AssessmentStatuses,
-    IReadOnlyCollection<AssessmentOption> VisualAcuity,
-    IReadOnlyCollection<AssessmentOption> NearVision,
-    IReadOnlyCollection<AssessmentOption> ExistingRxPresence,
-    IReadOnlyCollection<AssessmentOption> CoverTestStatuses,
-    IReadOnlyCollection<AssessmentOption> CoverTestResults,
-    IReadOnlyCollection<AssessmentOption> CoverTestEyes,
-    IReadOnlyCollection<AssessmentOption> CorrectionStates,
-    IReadOnlyCollection<AssessmentOption> MeasurementUnits,
-    IReadOnlyCollection<AssessmentOption> MotilityStatuses,
-    IReadOnlyCollection<AssessmentOption> MotilityPatterns,
-    IReadOnlyCollection<AssessmentOption> IopMethods
-);
-
 public sealed record VisitDetailResponse(
     VisitResponse Visit,
     VisitStageResponse Stage,

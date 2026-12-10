@@ -4,6 +4,8 @@ public sealed record NumericLimit(decimal Min, decimal Max, decimal Step);
 
 public static class ClinicalLimits
 {
+    public const int FundusMarkersPerEyeMax = 20;
+    public static NumericLimit CupDiscRatio { get; } = new(0m, 1m, 0.05m);
     public static NumericLimit Sphere { get; } = new(-20m, 20m, 0.25m);
     public static NumericLimit Cylinder { get; } = new(-10m, 10m, 0.25m);
     public static NumericLimit Axis { get; } = new(1m, 180m, 1m);

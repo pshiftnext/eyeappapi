@@ -29,6 +29,7 @@ public sealed class RegistrationStageService(
     {
         var (visit, stage) = await VisitStageAccess.LoadAsync(db, id, 1, ct);
         await VisitStageAccess.EnsureCampAvailableAsync(visit, camps, scope, ct);
+        StageSequence.EnsureOpen(visit, stage, 1);
         VisitStageAccess.EnsureEditable(visit, stage, 1, request.Version);
         stage.Save(StageDataSerializer.Serialize(request.Data), user.UserId, DateTime.UtcNow);
         await db.SaveChangesAsync(ct);
@@ -49,26 +50,13 @@ public sealed class RegistrationStageService(
     {
         var (visit, stage) = await VisitStageAccess.LoadAsync(db, id, 1, ct);
         await VisitStageAccess.EnsureCampAvailableAsync(visit, camps, scope, ct);
+        StageSequence.EnsureOpen(visit, stage, 1);
         VisitStageAccess.EnsureEditable(visit, stage, 1, request.Version);
         await ValidateForSubmitAsync(stage.Data, ct);
         var now = DateTime.UtcNow;
-        stage.Submit(user.UserId, now);
-        visit.AdvanceStage();
-        if (!await db.VisitStages.AnyAsync(item => item.VisitId == visit.Id && item.Stage == 2, ct))
-            db.VisitStages.Add(
-                new VisitStage(Guid.CreateVersion7(), visit.Id, visit.CampId, visit.TeamId, 2, now)
-            );
-        db.VisitEvents.Add(
-            new VisitEvent(
-                Guid.CreateVersion7(),
-                visit.Id,
-                visit.CampId,
-                visit.TeamId,
-                VisitEventType.StageSubmitted,
-                1,
-                user.UserId,
-                now
-            )
+        await StageHandoff.SubmitAsync(
+            db,
+            new StageHandoffRequest(visit, stage, user.UserId, now, new(true), ct)
         );
         await db.SaveChangesAsync(ct);
         return new(

@@ -31,6 +31,7 @@ public sealed class OptometryStageService(
     {
         var (visit, stage) = await VisitStageAccess.LoadOrCreateStageAsync(db, id, 2, ct);
         await VisitStageAccess.EnsureCampAvailableAsync(visit, camps, scope, ct);
+        StageSequence.EnsureOpen(visit, stage, 2);
         VisitStageAccess.EnsureEditable(visit, stage, 2, request.Version);
         await validator.ValidateAndThrowAsync(request.Data, ct);
         stage.Save(StageDataSerializer.Serialize(request.Data), user.UserId, DateTime.UtcNow);
@@ -53,28 +54,16 @@ public sealed class OptometryStageService(
     {
         var (visit, stage) = await VisitStageAccess.LoadAsync(db, id, 2, ct);
         await VisitStageAccess.EnsureCampAvailableAsync(visit, camps, scope, ct);
+        StageSequence.EnsureOpen(visit, stage, 2);
         VisitStageAccess.EnsureEditable(visit, stage, 2, request.Version);
         var data = StageDataSerializer.Deserialize<OptometryStageData>(stage.Data)
             ?? new OptometryStageData();
         await validator.ValidateAndThrowAsync(data, ct);
         await submitValidator.ValidateAndThrowAsync(data, ct);
         var now = DateTime.UtcNow;
-        stage.Submit(user.UserId, now);
-        visit.AdvanceStage();
-        db.VisitStages.Add(
-            new VisitStage(Guid.CreateVersion7(), visit.Id, visit.CampId, visit.TeamId, 3, now)
-        );
-        db.VisitEvents.Add(
-            new VisitEvent(
-                Guid.CreateVersion7(),
-                visit.Id,
-                visit.CampId,
-                visit.TeamId,
-                VisitEventType.StageSubmitted,
-                2,
-                user.UserId,
-                now
-            )
+        await StageHandoff.SubmitAsync(
+            db,
+            new StageHandoffRequest(visit, stage, user.UserId, now, new(false), ct)
         );
         await db.SaveChangesAsync(ct);
         return new(2, StageStatusCodes.Map(stage.Status), data, stage.SchemaVersion, stage.Version);
