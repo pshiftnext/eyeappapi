@@ -1,4 +1,4 @@
-using EyeCamp.Application.Modules.Screening.Services.Workflow;
+using EyeCamp.Application.Modules.Screening.ExaminationStage;
 using EyeCamp.Application.Persistence;
 using EyeCamp.Domain.Modules.Screening;
 using Microsoft.EntityFrameworkCore;
@@ -33,7 +33,10 @@ internal sealed record StageHandoffRequest(
     Guid UserId,
     DateTime Now,
     StageHandoffOptions Options,
-    CancellationToken CancellationToken
+    CancellationToken CancellationToken,
+    bool? ReferralRequired = null,
+    string? ReferralUrgency = null,
+    bool? PrescriptionIssued = null
 );
 
 internal static class StageHandoff
@@ -41,9 +44,47 @@ internal static class StageHandoff
     internal static async Task SubmitAsync(IEyeCampDbContext db, StageHandoffRequest request)
     {
         request.Stage.Submit(request.UserId, request.Now);
+        if (StageSequence.IsLastStage(request.Stage.Stage))
+        {
+            await CompleteVisitAsync(db, request);
+            return;
+        }
         await CreateNextStageAsync(db, request);
         request.Visit.AdvanceStage();
         db.VisitEvents.Add(CreateSubmittedEvent(request));
+    }
+
+    private static async Task CompleteVisitAsync(IEyeCampDbContext db, StageHandoffRequest request)
+    {
+        var examination = await db
+            .VisitStages.AsNoTracking()
+            .FirstOrDefaultAsync(
+                item => item.VisitId == request.Visit.Id && item.Stage == 3,
+                request.CancellationToken
+            );
+        var examinationData = Utils.StageDataSerializer.Deserialize<ExaminationStageData>(
+            examination?.Data
+        );
+        var diagnosis = examinationData?.Diagnosis;
+        request.Visit.Complete(
+            request.Now,
+            diagnosis?.ReferralRequired,
+            diagnosis?.ReferralUrgency,
+            request.PrescriptionIssued
+        );
+        db.VisitEvents.Add(CreateSubmittedEvent(request));
+        db.VisitEvents.Add(
+            new VisitEvent(
+                Guid.CreateVersion7(),
+                request.Visit.Id,
+                request.Visit.CampId,
+                request.Visit.TeamId,
+                VisitEventType.VisitCompleted,
+                null,
+                request.UserId,
+                request.Now
+            )
+        );
     }
 
     private static async Task CreateNextStageAsync(

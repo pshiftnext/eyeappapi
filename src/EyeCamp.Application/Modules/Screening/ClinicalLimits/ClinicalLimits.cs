@@ -16,4 +16,5 @@ public static class ClinicalLimits
     public static NumericLimit IopMmHg { get; } = new(1m, 80m, 0m);
     public static NumericLimit CoverPrismDioptres { get; } = new(1m, 100m, 0m);
     public static NumericLimit CoverDegrees { get; } = new(1m, 90m, 0m);
+    public static NumericLimit PrescriptionPrismDioptres { get; } = new(0.5m, 20m, 0.5m);
 }

@@ -36,7 +36,8 @@ public sealed record VisitResponse(
     string? SectionAtVisit,
     int CurrentStage,
     string Status,
-    long Version
+    long Version,
+    DateTime? CompletedAt
 );
 
 public sealed record VisitStageResponse(

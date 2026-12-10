@@ -207,6 +207,9 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -218,6 +221,16 @@ namespace EyeCamp.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("OrganizationId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool?>("PrescriptionIssued")
+                        .HasColumnType("bit");
+
+                    b.Property<bool?>("ReferralRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ReferralUrgency")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("SectionAtVisit")
                         .HasMaxLength(50)

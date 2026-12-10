@@ -15,13 +15,13 @@ internal sealed class VisitEventConfiguration : IEntityTypeConfiguration<VisitEv
             .Property(item => item.Type)
             .HasConversion(
                 value =>
-                    value == VisitEventType.VisitCreated
-                        ? VisitEventTypeCodes.VisitCreated
-                        : VisitEventTypeCodes.StageSubmitted,
+                    value == VisitEventType.VisitCreated ? VisitEventTypeCodes.VisitCreated
+                    : value == VisitEventType.VisitCompleted ? VisitEventTypeCodes.VisitCompleted
+                    : VisitEventTypeCodes.StageSubmitted,
                 value =>
-                    value == VisitEventTypeCodes.VisitCreated
-                        ? VisitEventType.VisitCreated
-                        : VisitEventType.StageSubmitted
+                    value == VisitEventTypeCodes.VisitCreated ? VisitEventType.VisitCreated
+                    : value == VisitEventTypeCodes.VisitCompleted ? VisitEventType.VisitCompleted
+                    : VisitEventType.StageSubmitted
             )
             .HasMaxLength(40);
         builder.HasIndex(item => new { item.VisitId, item.OccurredAt });

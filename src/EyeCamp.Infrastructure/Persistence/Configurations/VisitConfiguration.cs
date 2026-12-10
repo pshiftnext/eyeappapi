@@ -14,6 +14,10 @@ internal sealed class VisitConfiguration : IEntityTypeConfiguration<Visit>
         builder.Property(item => item.TokenLabel).HasMaxLength(5).IsRequired();
         builder.Property(item => item.ClassAtVisit).HasMaxLength(50).IsRequired();
         builder.Property(item => item.SectionAtVisit).HasMaxLength(50);
+        builder.Property(item => item.ReferralUrgency).HasMaxLength(30);
+        builder.Property(item => item.CompletedAt);
+        builder.Property(item => item.ReferralRequired);
+        builder.Property(item => item.PrescriptionIssued);
         builder.Property(item => item.Version).IsConcurrencyToken();
         builder
             .Property(item => item.Status)

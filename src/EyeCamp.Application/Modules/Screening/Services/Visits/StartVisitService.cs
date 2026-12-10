@@ -122,6 +122,7 @@ public sealed class StartVisitService(
             visit.SectionAtVisit,
             visit.CurrentStage,
             VisitStatusCodes.Map(visit.Status),
-            visit.Version
+            visit.Version,
+            visit.CompletedAt
         );
 }

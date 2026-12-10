@@ -4,6 +4,7 @@ public enum VisitEventType
 {
     VisitCreated,
     StageSubmitted,
+    VisitCompleted,
 }
 
 public sealed class VisitEvent

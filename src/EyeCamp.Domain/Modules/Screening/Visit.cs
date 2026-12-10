@@ -53,6 +53,10 @@ public sealed class Visit : IHasUpdatedAt
     public long Version { get; private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
+    public DateTime? CompletedAt { get; private set; }
+    public bool? ReferralRequired { get; private set; }
+    public string? ReferralUrgency { get; private set; }
+    public bool? PrescriptionIssued { get; private set; }
 
     DateTime? IHasUpdatedAt.UpdatedAt
     {
@@ -67,4 +71,23 @@ public sealed class Visit : IHasUpdatedAt
     }
 
     public void AdvanceVersion() => Version++;
+
+    public void Complete(
+        DateTime completedAt,
+        bool? referralRequired,
+        string? referralUrgency,
+        bool? prescriptionIssued
+    )
+    {
+        if (Status != VisitStatus.InProgress || CurrentStage != 4)
+            throw new InvalidOperationException(
+                "Only an in-progress visit at stage 4 can be completed."
+            );
+        Status = VisitStatus.Completed;
+        CompletedAt = completedAt;
+        ReferralRequired = referralRequired;
+        ReferralUrgency = referralUrgency;
+        PrescriptionIssued = prescriptionIssued;
+        Version++;
+    }
 }

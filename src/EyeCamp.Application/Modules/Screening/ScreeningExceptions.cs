@@ -30,4 +30,16 @@ internal static class ScreeningExceptions
 
     public static BusinessConflictException InvalidStageData() =>
         new("screening.invalid_stage_data", "The registration information is invalid.");
+
+    public static BusinessConflictException ReferralDetailsNotAllowed() =>
+        new(
+            "screening.referral_details_not_allowed",
+            "Referral details require a doctor referral."
+        );
+
+    public static BusinessConflictException OptometryCopyUnavailable() =>
+        new(
+            "screening.optometry_copy_unavailable",
+            "Saved optometry data is unavailable for copying."
+        );
 }

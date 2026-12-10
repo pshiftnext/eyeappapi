@@ -22,21 +22,21 @@ public sealed class ExaminationStageDataValidator : AbstractValidator<Examinatio
         RuleFor(x => x.Diagnosis)
             .ChildRules(diagnosis =>
             {
-                diagnosis.RuleFor(x => x.Primary).MaximumLength(200);
-                diagnosis.RuleFor(x => x.Secondary).MaximumLength(200);
+                diagnosis.RuleFor(x => x!.Primary).MaximumLength(200);
+                diagnosis.RuleFor(x => x!.Secondary).MaximumLength(200);
                 diagnosis
-                    .RuleFor(x => x.EyeAffected)
+                    .RuleFor(x => x!.EyeAffected)
                     .Must(code =>
                         code is null
                         || EyeSideValueSet.Values.Any(value => value.Code == code && value.Active)
                     )
                     .WithMessage("EyeAffected code must be active.");
-                diagnosis.RuleFor(x => x.Impression).MaximumLength(1000);
-                diagnosis.RuleFor(x => x.Differential).MaximumLength(500);
-                diagnosis.RuleFor(x => x.NoDiagnosisReason).MaximumLength(300);
-                diagnosis.RuleFor(x => x.Notes).MaximumLength(1000);
+                diagnosis.RuleFor(x => x!.Impression).MaximumLength(1000);
+                diagnosis.RuleFor(x => x!.Differential).MaximumLength(500);
+                diagnosis.RuleFor(x => x!.NoDiagnosisReason).MaximumLength(300);
+                diagnosis.RuleFor(x => x!.Notes).MaximumLength(1000);
                 diagnosis
-                    .RuleFor(x => x.ReferralUrgency)
+                    .RuleFor(x => x!.ReferralUrgency)
                     .Must(code =>
                         code is null
                         || ExaminationValueSets.ReferralUrgencies.Any(value =>
@@ -46,7 +46,9 @@ public sealed class ExaminationStageDataValidator : AbstractValidator<Examinatio
                     .WithMessage("ReferralUrgency code must be active.");
                 diagnosis
                     .RuleFor(x => x)
-                    .Must(value => value.ReferralRequired != false || value.ReferralUrgency is null)
+                    .Must(value =>
+                        value!.ReferralRequired != false || value.ReferralUrgency is null
+                    )
                     .WithMessage("ReferralUrgency is not allowed when referral is false.");
             });
     }
